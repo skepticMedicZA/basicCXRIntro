@@ -1,0 +1,2708 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chest X-Ray Interpretation — Kingston University London</title>
+  <style>
+    :root {
+      --bg-primary: #0b111e;
+      --bg-card: #131c31;
+      --bg-elevated: #1a2642;
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --accent-blue: #38bdf8;
+      --accent-teal: #2dd4bf;
+      --accent-amber: #fbbf24;
+      --accent-rose: #fb7185;
+      --ku-blue: #005eb8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Wayfinding Bar */
+    .topbar {
+      height: 52px;
+      padding: 0 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-subtle);
+      background: rgba(11, 17, 30, 0.92);
+      font-size: 0.85rem;
+      z-index: 20;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      letter-spacing: 0.02em;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent-blue);
+      box-shadow: 0 0 10px var(--accent-blue);
+    }
+
+    .abcde-pill-bar {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .step-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      background: var(--bg-card);
+      color: var(--text-muted);
+      border: 1px solid var(--border-subtle);
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+
+    .step-pill:hover {
+      border-color: var(--accent-blue);
+      color: var(--text-secondary);
+    }
+
+    .step-pill.active {
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent-blue);
+      border-color: var(--accent-blue);
+    }
+
+    .slide-counter {
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      min-width: 64px;
+      text-align: right;
+    }
+
+    /* Slide Viewport */
+    .deck-container {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      padding: 28px 52px 32px 52px;
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 0.22s ease;
+      overflow: hidden;
+    }
+
+    .slide.active {
+      display: flex;
+      opacity: 1;
+    }
+
+    /* Typography */
+    .eyebrow {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--accent-blue);
+      margin-bottom: 8px;
+      flex-shrink: 0;
+    }
+
+    h1 {
+      font-size: 3.4rem;
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.025em;
+      margin-bottom: 18px;
+    }
+
+    h2 {
+      font-size: 2.05rem;
+      font-weight: 750;
+      line-height: 1.18;
+      letter-spacing: -0.02em;
+      margin-bottom: 18px;
+      flex-shrink: 0;
+    }
+
+    h3 {
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 10px;
+    }
+
+    p.lead {
+      font-size: 1.25rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
+      max-width: 780px;
+    }
+
+    /* Layouts */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      align-items: stretch;
+      flex: 1;
+      min-height: 0;
+      max-height: 620px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      align-items: stretch;
+      flex: 1;
+      min-height: 0;
+      max-height: 600px;
+    }
+
+    .grid-4-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      align-items: stretch;
+      flex: 1;
+      min-height: 0;
+      max-height: 580px;
+    }
+
+    .split-left-text {
+      display: grid;
+      grid-template-columns: 0.92fr 1.28fr;
+      gap: 28px;
+      align-items: stretch;
+      flex: 1;
+      min-height: 0;
+      max-height: 610px;
+    }
+
+    .split-balanced {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 28px;
+      align-items: stretch;
+      flex: 1;
+      min-height: 0;
+      max-height: 600px;
+    }
+
+    /* Cards & Lists */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 22px 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 0;
+    }
+
+    .card.highlight-amber {
+      border-left: 4px solid var(--accent-amber);
+    }
+
+    .card.highlight-rose {
+      border-left: 4px solid var(--accent-rose);
+    }
+
+    .card.highlight-teal {
+      border-left: 4px solid var(--accent-teal);
+    }
+
+    .card.highlight-blue {
+      border-left: 4px solid var(--accent-blue);
+    }
+
+    ul.clean-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    ul.clean-list li {
+      position: relative;
+      padding-left: 20px;
+      font-size: 1.02rem;
+      line-height: 1.46;
+      color: var(--text-secondary);
+    }
+
+    ul.clean-list li::before {
+      content: "•";
+      position: absolute;
+      left: 0;
+      color: var(--accent-blue);
+      font-weight: 900;
+      font-size: 1.2rem;
+      line-height: 1.2;
+    }
+
+    ul.clean-list li strong {
+      color: var(--text-primary);
+    }
+
+    /* Radiograph Image Containers */
+    .radiograph-frame {
+      background: #05080f;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100%;
+      min-height: 220px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .radiograph-viewport {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      border-radius: 8px;
+      background: radial-gradient(circle at center, #11192c 0%, #060911 100%);
+      min-height: 0;
+    }
+
+    .radiograph-viewport.light-bg {
+      background: #ffffff;
+      padding: 6px;
+    }
+
+    .radiograph-viewport img {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      display: block;
+      z-index: 2;
+    }
+
+    /* Fallback Placeholder shown only if image fails to load */
+    .img-placeholder {
+      position: absolute;
+      inset: 12px;
+      border: 1.5px dashed rgba(56, 189, 248, 0.45);
+      border-radius: 10px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 16px;
+      color: var(--text-secondary);
+      z-index: 1;
+    }
+
+    .img-placeholder .rid-tag {
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent-blue);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+    }
+
+    .img-placeholder .file-hint {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    .radiograph-caption {
+      margin-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      gap: 12px;
+      flex-shrink: 0;
+      line-height: 1.4;
+    }
+
+    .radiograph-caption strong {
+      color: var(--text-primary);
+      font-size: 0.92rem;
+    }
+
+    /* Interactive Reveal Box for Clinical Cases */
+    .reveal-box {
+      margin-top: 14px;
+      padding: 14px 18px;
+      border-radius: 12px;
+      background: rgba(45, 212, 191, 0.08);
+      border: 1px solid rgba(45, 212, 191, 0.35);
+      display: none;
+      font-size: 0.96rem;
+      line-height: 1.5;
+      color: var(--text-secondary);
+    }
+
+    .reveal-box.visible {
+      display: block;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .reveal-btn {
+      margin-top: 14px;
+      align-self: flex-start;
+      background: var(--bg-elevated);
+      color: var(--accent-teal);
+      border: 1px solid rgba(45, 212, 191, 0.45);
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .reveal-btn:hover {
+      background: rgba(45, 212, 191, 0.15);
+    }
+
+    /* Dose Table */
+    table.dose-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 1.02rem;
+    }
+
+    table.dose-table th {
+      text-align: left;
+      padding: 14px 16px;
+      background: var(--bg-elevated);
+      color: var(--accent-blue);
+      font-weight: 700;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    table.dose-table td {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+    }
+
+    table.dose-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* ABCDE Grid */
+    .abcde-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .abcde-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 18px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .abcde-letter {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--accent-blue);
+      line-height: 1;
+    }
+
+    /* Quiz Grid */
+    .quiz-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+      flex: 1;
+      min-height: 0;
+      max-height: 600px;
+    }
+
+    .quiz-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 18px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Footer Controls */
+    .bottombar {
+      height: 54px;
+      padding: 0 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid var(--border-subtle);
+      background: rgba(11, 17, 30, 0.95);
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      z-index: 20;
+      flex-shrink: 0;
+      gap: 16px;
+    }
+
+    .nav-buttons {
+      display: flex;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .nav-btn {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      padding: 6px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .nav-btn:hover:not(:disabled) {
+      border-color: var(--accent-blue);
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    .speaker-note-drawer {
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(4px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Top Wayfinding Header -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span>Kingston University London &bull; Medical Imaging Teaching</span>
+    </div>
+    <div class="abcde-pill-bar" id="pillBar">
+      <span class="step-pill" data-step="intro">Intro</span>
+      <span class="step-pill" data-step="signs">Signs</span>
+      <span class="step-pill" data-step="P">P &bull; Patient</span>
+      <span class="step-pill" data-step="RIPE">RIPE &bull; Adequacy</span>
+      <span class="step-pill" data-step="A">A &bull; Airways</span>
+      <span class="step-pill" data-step="B">B &bull; Breathing</span>
+      <span class="step-pill" data-step="C">C &bull; Cardiac</span>
+      <span class="step-pill" data-step="D">D &bull; Diaphragms</span>
+      <span class="step-pill" data-step="E">E &bull; Everything Else</span>
+      <span class="step-pill" data-step="quiz">Quiz</span>
+    </div>
+    <div class="slide-counter" id="slideCounter">1 / 36</div>
+  </header>
+
+  <!-- Main Slide Deck -->
+  <main class="deck-container" id="deck">
+
+    <!-- SLIDE 1: TITLE -->
+    <section class="slide active" data-step="intro"
+      data-note="Welcome session. Originally authored by Adrian Robinson BMedSci PA-R MSc; updated by Sean Buchanan.">
+      <div class="eyebrow">Clinical Diagnostics &amp; Acute Care</div>
+      <h1>Chest X-Ray<br>Interpretation</h1>
+      <p class="lead" style="margin-bottom: 32px;">A systematic PA(RIPE)–ABCDE approach to evaluating technical
+        adequacy, normal thoracic anatomy, and critical acute pathology.</p>
+      <div class="card highlight-blue" style="max-width: 580px;">
+        <p style="font-size: 1.05rem; font-weight: 700; color: var(--text-primary);">Updated by Sean Buchanan</p>
+        <p style="color: var(--text-secondary); margin-top: 4px;">Senior Lecturer | Advanced Critical Care Practitioner
+        </p>
+        <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 8px;">Originally by Adrian Robinson BMedSci
+          PA-R MSc &bull; Kingston University London</p>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: OBJECTIVES -->
+    <section class="slide" data-step="intro" data-note="Outline the four core goals of the teaching session.">
+      <div class="eyebrow">Session Roadmap</div>
+      <h2>Learning Objectives</h2>
+      <div class="grid-2" style="max-height: 440px;">
+        <div class="card highlight-teal">
+          <div class="eyebrow" style="color: var(--accent-teal);">01 &bull; Governance</div>
+          <h3>Legal Basis for Requesting</h3>
+          <p style="color: var(--text-secondary); line-height: 1.5;">Brief review of IR(ME)R legislation, referrer
+            justification duties, and radiation risk benchmarking.</p>
+        </div>
+        <div class="card highlight-teal">
+          <div class="eyebrow" style="color: var(--accent-teal);">02 &bull; Methodology</div>
+          <h3>The PA(RIPE)–ABCDE Approach</h3>
+          <p style="color: var(--text-secondary); line-height: 1.5;">Apply a structured, repeatable sequence for
+            evaluating technical adequacy and thoracic anatomy.</p>
+        </div>
+        <div class="card highlight-teal">
+          <div class="eyebrow" style="color: var(--accent-teal);">03 &bull; Pattern Recognition</div>
+          <h3>Common &amp; Critical Pathologies</h3>
+          <p style="color: var(--text-secondary); line-height: 1.5;">Identify consolidation, pneumothorax, effusions,
+            pulmonary oedema, and misplaced lines/tubes.</p>
+        </div>
+        <div class="card highlight-amber">
+          <div class="eyebrow" style="color: var(--accent-amber);">04 &bull; Application</div>
+          <h3>Interactive Case Quiz</h3>
+          <p style="color: var(--text-secondary); line-height: 1.5;">Test your systematic interpretation skills against
+            real clinical cases and avoid search satisfaction.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: CLINICAL VALUE OF CXR -->
+    <section class="slide" data-step="intro"
+      data-note="Discuss the role of CXR in respiratory complaints and the ongoing debate around routine CXR in community-acquired pneumonia (Wooten & Feldman, 2014).">
+      <div class="eyebrow">Clinical Context</div>
+      <h2>Role of the Chest Radiograph (CXR)</h2>
+      <div class="grid-2" style="max-height: 480px;">
+        <div class="card">
+          <h3>Why We Request CXRs</h3>
+          <ul class="clean-list" style="margin-top: 10px;">
+            <li><strong>First-line investigation</strong> for acute respiratory and cardiorespiratory presentations.
+            </li>
+            <li><strong>Low ionising radiation burden</strong> relative to the rapid diagnostic yield gained.</li>
+            <li><strong>Detects complications &amp; differentials</strong> (e.g., effusion, pneumothorax, heart failure,
+              malignancy).</li>
+            <li><strong>Clinical debate:</strong> Ongoing discussion regarding routine CXR necessity in uncomplicated
+              CAP (<em>Wooten &amp; Feldman, 2014</em>).</li>
+          </ul>
+        </div>
+        <div class="card highlight-amber">
+          <h3>Clinical Takeaway</h3>
+          <p style="color: var(--text-secondary); font-size: 1.1rem; line-height: 1.6; margin-top: 8px;">
+            A normal CXR does <strong>not</strong> exclude early lower respiratory tract infection. Always correlate
+            radiographic appearances with bedside physiology, inflammatory markers, and clinical history.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: DIAGNOSTIC LIMITATIONS & BLIND SPOTS (slide 3a.png, slide 3b.png) -->
+    <section class="slide" data-step="intro"
+      data-note="Remember how easy it is to hide a consolidation behind the heart shadow on a frontal view—a lateral film or CT reveals it. In an 80-year-old, diagnostic benefit today heavily outweighs a theoretical 20-year radiation risk.">
+      <div class="eyebrow">Diagnostic Limitations</div>
+      <h2>When CXRs Miss Pneumonia</h2>
+      <div class="split-balanced">
+        <div style="display: flex; flex-direction: column; gap: 18px; justify-content: center;">
+          <div class="card highlight-rose">
+            <div style="font-size: 3rem; font-weight: 800; color: var(--accent-rose); line-height: 1;">42%</div>
+            <h3 style="margin-top: 8px;">Missed on Initial CXR</h3>
+            <p style="color: var(--text-secondary); line-height: 1.5; font-size: 0.98rem;">
+              In <strong>138 patients</strong> with HRCT-proven pneumonia, 42% were missed on CXR—mostly elderly
+              patients with milder inflammation (lower WCC/CRP) and <strong>left lung</strong> involvement (<em>Kitazawa
+                et al., 2020</em>).
+            </p>
+          </div>
+          <div class="card">
+            <h3>High-Risk Groups &amp; Blind Spots</h3>
+            <ul class="clean-list" style="margin-top: 6px;">
+              <li><strong>Patient factors:</strong> Elderly, dehydrated, immunosuppressed, bedridden, obese, or prior
+                abnormal CXR.</li>
+              <li><strong>Anatomical blind spot:</strong> Left lower lobe consolidation hidden behind the cardiac
+                shadow.</li>
+              <li><strong>Risk–benefit:</strong> Immediate diagnosis outweighs long-term radiation risk in older adults.
+              </li>
+            </ul>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="radiograph-frame">
+            <div class="radiograph-viewport">
+              <img src="slide 3a.png" alt="PA chest radiograph showing subtle retrocardiac consolidation"
+                onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+              <div class="img-placeholder">
+                <span class="rid-tag">Slide 3a</span>
+                <span>PA CXR — Retrocardiac Blind Spot</span>
+                <span class="file-hint">slide 3a.png</span>
+              </div>
+            </div>
+            <div class="radiograph-caption">
+              <div><strong>PA View</strong><br>Left lower lobe consolidation partially obscured behind the cardiac
+                silhouette.</div>
+            </div>
+          </div>
+          <div class="radiograph-frame">
+            <div class="radiograph-viewport">
+              <img src="slide 3b.png" alt="Lateral chest radiograph showing posterior lower lobe consolidation"
+                onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+              <div class="img-placeholder">
+                <span class="rid-tag">Slide 3b</span>
+                <span>Lateral CXR — Posterior Consolidation</span>
+                <span class="file-hint">slide 3b.png</span>
+              </div>
+            </div>
+            <div class="radiograph-caption">
+              <div><strong>Lateral View</strong><br>Posterior lower lobe opacity clearly demonstrated on the lateral
+                projection.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: IONISING RADIATION & IR(ME)R (Slide 4.gif) -->
+    <section class="slide" data-step="intro"
+      data-note="You may already be an IR(ME)R referrer for extremities—check your employer scope of practice and ensure CXRs are explicitly listed on your agreed schedule.">
+      <div class="eyebrow">Legal &amp; Professional Governance</div>
+      <h2>Ionising Radiation &amp; IR(ME)R</h2>
+      <div class="split-balanced">
+        <div style="display: flex; flex-direction: column; gap: 18px; justify-content: center;">
+          <div class="card">
+            <h3>Your Responsibilities as a Referrer</h3>
+            <ul class="clean-list" style="margin-top: 8px;">
+              <li>X-rays and CTs use <strong>ionising radiation</strong> regulated under <strong>IR(ME)R</strong>
+                legislation.</li>
+              <li><strong>Justification:</strong> Will the result actively change your clinical management?</li>
+              <li><strong>Appropriate clinical question:</strong> Provide clear clinical details; discuss complex cases
+                with Radiology.</li>
+              <li><strong>ALARP Principle:</strong> Keep exposure <em>As Low As Reasonably Practicable</em>.</li>
+            </ul>
+          </div>
+          <div class="card highlight-teal">
+            <h3>Scope of Practice Checklist</h3>
+            <ul class="clean-list" style="margin-top: 8px;">
+              <li>Limb X-ray referring rights do <strong>not</strong> automatically cover chest imaging.</li>
+              <li>Requires formal <strong>employer support</strong> and an agreed written scope listing CXRs as
+                appropriate studies.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="radiograph-frame">
+          <div class="radiograph-viewport light-bg">
+            <img src="Slide 4.gif" alt="Ionising radiation safety graphic"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="img-placeholder">
+              <span class="rid-tag">Slide 4</span>
+              <span>Ionising Radiation &amp; IR(ME)R</span>
+              <span class="file-hint">Slide 4.gif</span>
+            </div>
+          </div>
+          <div class="radiograph-caption">
+            <div><strong>IR(ME)R &amp; ALARP</strong><br>Every exposure must be clinically justified and within your
+              agreed scope of practice.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: RADIATION DOSE BENCHMARKS -->
+    <section class="slide" data-step="intro" data-note="Data from xrayrisk.com modelled for a 40-year-old female.">
+      <div class="eyebrow">Risk Communication</div>
+      <h2>Effective Radiation Dose &amp; Cancer Risk</h2>
+      <p style="color: var(--text-secondary); margin-bottom: 18px;">Additional lifetime cancer risk modelled in a
+        <strong>40-year-old female</strong> (<em>xrayrisk.com</em>):
+      </p>
+      <div class="card" style="padding: 0; overflow: hidden;">
+        <table class="dose-table">
+          <thead>
+            <tr>
+              <th>Imaging Modality / Benchmark</th>
+              <th>Effective Dose</th>
+              <th>Equivalent Background / Travel</th>
+              <th>Additional Lifetime Cancer Risk</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1&times; Extremity X-Ray</strong></td>
+              <td>~0.0002 mSv</td>
+              <td>Negligible background exposure</td>
+              <td>1 in 10,000,000</td>
+            </tr>
+            <tr style="background: rgba(56, 189, 248, 0.08);">
+              <td><strong>1&times; Chest X-Ray (CXR)</strong></td>
+              <td><strong>~0.05 mSv</strong></td>
+              <td>~7-hour commercial airline flight (~0.04 mSv)</td>
+              <td><strong>1 in 200,000</strong></td>
+            </tr>
+            <tr>
+              <td><strong>CT Head</strong></td>
+              <td>~2 mSv</td>
+              <td>40&times; Chest X-Rays</td>
+              <td>1 in 5,000</td>
+            </tr>
+            <tr>
+              <td><strong>CT Pulmonary Angiogram (CTPA)</strong></td>
+              <td><strong>~15 mSv</strong></td>
+              <td><strong>300&times; Chest X-Rays</strong></td>
+              <td><strong>1 in 700</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SLIDE 7: PA(RIPE)-ABCDE FRAMEWORK -->
+    <section class="slide" data-step="intro"
+      data-note="Don't forget to keep looking! Two things may co-exist—avoid 'search satisfaction' in radiology.">
+      <div class="eyebrow">Systematic Approach</div>
+      <h2>Interpreting CXRs: PA(RIPE)–ABCDE</h2>
+      <div class="abcde-grid">
+        <div class="abcde-card">
+          <div class="abcde-letter">P</div>
+          <h3>Patient</h3>
+          <p style="font-size: 0.9rem; color: var(--text-secondary);">Name, DOB, ID, date/time, and prior films for
+            comparison.</p>
+        </div>
+        <div class="abcde-card">
+          <div class="abcde-letter" style="font-size: 1.5rem; padding-top: 4px;">RIPE</div>
+          <h3>Adequacy</h3>
+          <p style="font-size: 0.9rem; color: var(--text-secondary);"><strong>R</strong>otation,
+            <strong>I</strong>nspiration, <strong>P</strong>rojection, <strong>E</strong>xposure.
+          </p>
+        </div>
+        <div class="abcde-card">
+          <div class="abcde-letter">A</div>
+          <h3>Airways</h3>
+          <p style="font-size: 0.9rem; color: var(--text-secondary);">Trachea, carina, L &amp; R main bronchi to hilar
+            regions.</p>
+        </div>
+        <div class="abcde-card">
+          <div class="abcde-letter">B</div>
+          <h3>Breathing</h3>
+          <p style="font-size: 0.9rem; color: var(--text-secondary);">Lung tissue/markings, zones, and pleura.</p>
+        </div>
+        <div class="abcde-card">
+          <div class="abcde-letter">C</div>
+          <h3>Cardiac</h3>
+          <p style="font-size: 0.9rem; color: var(--text-secondary);">Cardiothoracic ratio (&lt;50% on PA) and
+            mediastinal shape.</p>
+        </div>
+        <div class="abcde-card">
+          <div class="abcde-letter">D</div>
+          <h3>Diaphragm</h3>
+          <p style="font-size: 0.9rem; color: var(--text-secondary);">Height (R &gt; L), costophrenic &amp;
+            cardiophrenic angles.</p>
+        </div>
+        <div class="abcde-card">
+          <div class="abcde-letter">E</div>
+          <h3>Everything</h3>
+          <p style="font-size: 0.9rem; color: var(--text-secondary);">Pacemakers, lines/tubes, foreign bodies,
+            fractures, bone lesions.</p>
+        </div>
+      </div>
+      <div class="card highlight-amber" style="margin-top: 20px; padding: 14px 22px;">
+        <p style="font-size: 1rem; color: var(--text-primary);"><strong>Golden Rule — Avoid Search
+            Satisfaction:</strong> Two pathologies frequently co-exist. Always complete the full checklist even after
+          spotting an obvious abnormality.</p>
+      </div>
+    </section>
+
+    <!-- SLIDE 8: RADIOGRAPHIC SIGNS OVERVIEW (slide 6.png) -->
+    <section class="slide" data-step="intro"
+      data-note="Quick visual lexicon of key chest radiograph signs before walking step-by-step through PA(RIPE)–ABCDE.">
+      <div class="eyebrow">Radiographic Lexicon</div>
+      <h2>Key Chest Radiograph Signs</h2>
+      <div class="radiograph-frame">
+        <div class="radiograph-viewport light-bg">
+          <img src="slide 6.png" alt="Chest Radiograph Findings diagram"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+          <div class="img-placeholder">
+            <span class="rid-tag">Slide 6</span>
+            <span>Chest Radiograph Findings Overview</span>
+            <span class="file-hint">slide 6.png</span>
+          </div>
+        </div>
+        <div class="radiograph-caption">
+          <div><strong>Core Descriptive Terms</strong> &bull; Opacification, consolidation, air bronchogram, silhouette
+            sign, interstitial pattern, effusion, pneumothorax, atelectasis, and blunted costophrenic angle.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- NEW SLIDE: INTERACTIVE RADIOLOGICAL SIGNS CAROUSEL (16 SIGNS) -->
+    <section class="slide" data-step="signs" id="signsCarouselSlide"
+      data-note="Interactive reference glossary of 16 core chest radiograph signs with Radiopaedia examples.">
+
+      <style>
+        .signs-wrapper {
+          display: flex;
+          flex-direction: column;
+          height: 100%;
+          max-height: 620px;
+          gap: 14px;
+        }
+
+        /* Pill Selector Strip */
+        .signs-pill-strip {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 6px;
+        }
+
+        .sign-tab {
+          background: var(--bg-card);
+          color: var(--text-muted);
+          border: 1px solid var(--border-subtle);
+          border-radius: 8px;
+          padding: 5px 10px;
+          font-size: 0.78rem;
+          font-weight: 600;
+          cursor: pointer;
+          transition: all 0.15s ease;
+        }
+
+        .sign-tab:hover {
+          border-color: var(--accent-blue);
+          color: var(--text-primary);
+        }
+
+        .sign-tab.active {
+          background: rgba(56, 189, 248, 0.18);
+          border-color: var(--accent-blue);
+          color: var(--accent-blue);
+        }
+
+        /* Carousel Stage */
+        .sign-stage {
+          flex: 1;
+          display: grid;
+          grid-template-columns: 1fr 1.25fr;
+          gap: 28px;
+          align-items: stretch;
+          min-height: 0;
+        }
+
+        .sign-info-card {
+          background: var(--bg-card);
+          border: 1px solid var(--border-subtle);
+          border-left: 4px solid var(--accent-blue);
+          border-radius: 16px;
+          padding: 20px 24px;
+          display: flex;
+          flex-direction: column;
+          justify-content: space-between;
+          min-height: 0;
+        }
+
+        .sign-info-body {
+          flex: 1;
+          min-height: 0;
+          overflow-y: auto;
+          padding-right: 4px;
+        }
+
+        .sign-index-badge {
+          display: inline-block;
+          font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+          font-size: 0.78rem;
+          font-weight: 700;
+          color: var(--accent-teal);
+          background: rgba(45, 212, 191, 0.12);
+          padding: 3px 10px;
+          border-radius: 6px;
+          margin-bottom: 8px;
+        }
+
+        .sign-title {
+          font-size: 1.65rem;
+          font-weight: 800;
+          color: var(--text-primary);
+          margin-bottom: 8px;
+          line-height: 1.15;
+        }
+
+        .sign-desc {
+          font-size: 0.98rem;
+          line-height: 1.5;
+          color: var(--text-secondary);
+          margin-bottom: 12px;
+        }
+
+        .sign-details {
+          list-style: none;
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
+          margin-bottom: 12px;
+        }
+
+        .sign-details li {
+          position: relative;
+          padding-left: 16px;
+          font-size: 0.9rem;
+          line-height: 1.45;
+          color: var(--text-secondary);
+        }
+
+        .sign-details li::before {
+          content: "•";
+          position: absolute;
+          left: 0;
+          color: var(--accent-teal);
+          font-weight: 900;
+        }
+
+        .sign-details li strong {
+          color: var(--text-primary);
+        }
+
+        .sign-ref-links {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 8px;
+          margin-top: 6px;
+        }
+
+        .sign-ref-link {
+          display: inline-flex;
+          align-items: center;
+          gap: 5px;
+          font-size: 0.78rem;
+          font-weight: 600;
+          color: var(--accent-blue);
+          background: rgba(56, 189, 248, 0.1);
+          border: 1px solid rgba(56, 189, 248, 0.28);
+          padding: 4px 10px;
+          border-radius: 7px;
+          text-decoration: none;
+          transition: all 0.15s ease;
+        }
+
+        .sign-ref-link:hover {
+          background: rgba(56, 189, 248, 0.2);
+          border-color: var(--accent-blue);
+          color: var(--text-primary);
+        }
+
+        .sign-carousel-controls {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          padding-top: 12px;
+          border-top: 1px solid var(--border-subtle);
+          margin-top: 12px;
+          flex-shrink: 0;
+        }
+
+        .carousel-btn {
+          background: var(--bg-elevated);
+          color: var(--text-primary);
+          border: 1px solid var(--border-subtle);
+          padding: 8px 16px;
+          border-radius: 9px;
+          font-size: 0.88rem;
+          font-weight: 600;
+          cursor: pointer;
+        }
+
+        .carousel-btn:hover {
+          border-color: var(--accent-blue);
+          color: var(--accent-blue);
+        }
+
+        #signsCarouselSlide .radiograph-caption a {
+          color: var(--accent-blue);
+          text-decoration: underline;
+          text-underline-offset: 2px;
+        }
+
+        #signsCarouselSlide .radiograph-caption a:hover {
+          color: var(--accent-teal);
+        }
+      </style>
+
+      <div class="eyebrow">Radiographic Lexicon &bull; Interactive Reference</div>
+      <h2 style="margin-bottom: 12px;">Core Radiological Signs on CXR</h2>
+
+      <div class="signs-wrapper">
+        <!-- Quick-Jump Pills for all 16 Signs -->
+        <div class="signs-pill-strip" id="signTabs"></div>
+
+        <!-- Active Sign Content + Radiopaedia Image -->
+        <div class="sign-stage">
+          <div class="sign-info-card">
+            <div class="sign-info-body">
+              <span class="sign-index-badge" id="signCounter">Sign 1 of 16</span>
+              <div class="sign-title" id="signTitle">Opacification</div>
+              <p class="sign-desc" id="signDesc"></p>
+              <ul class="sign-details" id="signDetails"></ul>
+              <div class="sign-ref-links" id="signRefLinks"></div>
+            </div>
+
+            <div class="sign-carousel-controls">
+              <button class="carousel-btn" type="button" onclick="stepSign(-1)">&larr; Previous Sign ([)</button>
+              <span style="font-size: 0.8rem; color: var(--text-muted);">Use [ or ] keys to cycle</span>
+              <button class="carousel-btn" type="button" onclick="stepSign(1)">Next Sign (]) &rarr;</button>
+            </div>
+          </div>
+
+          <div class="radiograph-frame">
+            <div class="radiograph-viewport">
+              <img id="signImg" src="" alt="Radiological Sign Example"
+                onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+              <div class="img-placeholder" id="signPlaceholder">
+                <span class="rid-tag" id="signRidTag">Radiopaedia rID</span>
+                <span id="signPlaceholderLabel" style="font-weight: 600;"></span>
+                <span class="file-hint" id="signFileHint"></span>
+              </div>
+            </div>
+            <div class="radiograph-caption">
+              <span id="signCitation"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <script>
+        const radiologicalSigns = [
+          {
+            title: "Opacification",
+            description: "Broad descriptive term for any lung region appearing whiter (more radio-opaque) than normal because air has been replaced or attenuated.",
+            features: [
+              "<strong>Assess pattern:</strong> Note distribution (focal, multifocal, perihilar, or diffuse), density (ground-glass vs. dense consolidation), and border sharpness.",
+              "<strong>Check volume &amp; airways:</strong> Look for air bronchograms (airspace filling) vs. volume loss/fissure shift (atelectasis).",
+              "<strong>Differential:</strong> Acute (pneumonia, oedema, haemorrhage, aspiration, collapse) vs. chronic (neoplasm, fibrosis, organising pneumonia)."
+            ],
+            articles: [
+              { label: "Radiopaedia: Pulmonary opacification", url: "https://radiopaedia.org/articles/pulmonary-opacification?lang=gb" }
+            ],
+            file: "sign01_opacification_rID27024.png",
+            rid: "Radiopaedia.org, rID: 27024",
+            citation: "Case courtesy of Dr Aditya Shetty, Radiopaedia.org, rID: 27024"
+          },
+          {
+            title: "Consolidation",
+            description: "Replacement of alveolar air by fluid, pus, blood, or cells, producing a homogeneous opacity that obscures underlying pulmonary vessels.",
+            features: [
+              "<strong>Key CXR signs:</strong> Air bronchograms (patent bronchi outlined by dense lung) and silhouette sign (loss of adjacent heart/diaphragm border).",
+              "<strong>Margins:</strong> Typically ill-defined and fluffy, stopping sharply only where bounded by a pleural fissure.",
+              "<strong>Causes:</strong> Infectious pneumonia, cardiogenic/non-cardiogenic oedema, alveolar haemorrhage, aspiration, or lepidic adenocarcinoma."
+            ],
+            articles: [
+              { label: "Radiopaedia: Consolidation", url: "https://radiopaedia.org/articles/consolidation?lang=gb" }
+            ],
+            file: "Slide 21 a.png",
+            rid: "Radiopaedia.org, rID: 31388",
+            citation: "Case courtesy of Henry Knipe, Radiopaedia.org, rID: 31388"
+          },
+          {
+            title: "Air bronchogram",
+            description: "Dark, branching tubular air-filled bronchi rendered visible against surrounding opaque, airless lung parenchyma.",
+            features: [
+              "<strong>Diagnostic value:</strong> Confirms proximal bronchi remain patent (not obstructed by a central tumour or complete mucus plug).",
+              "<strong>Typical pathology:</strong> Strongly points to an alveolar/airspace process rather than purely pleural disease.",
+              "<strong>Causes:</strong> Lobar pneumonia, pulmonary oedema, haemorrhage, pulmonary infarction, non-obstructive atelectasis, or adenocarcinoma in situ."
+            ],
+            articles: [
+              { label: "Radiopaedia: Air bronchogram", url: "https://radiopaedia.org/articles/air-bronchogram?lang=gb" }
+            ],
+            file: "Slide 21 b.png",
+            rid: "Radiopaedia.org, rID: 21938",
+            citation: "Case courtesy of Garth Kruger, Radiopaedia.org, rID: 21938"
+          },
+          {
+            title: "Silhouette sign",
+            description: "Loss of a normal heart, mediastinal, or diaphragmatic border when adjacent lung pathology has similar soft-tissue/fluid density.",
+            features: [
+              "<strong>Anatomical localisation:</strong> R heart border &rarr; RML; L heart border &rarr; lingula (LUL); R/L hemidiaphragm &rarr; RLL/LLL.",
+              "<strong>Additional borders:</strong> Aortic knuckle &rarr; apicoposterior LUL; descending aorta &rarr; LLL; R paratracheal stripe &rarr; RUL.",
+              "<strong>Preserved border rule:</strong> If a border stays crisp behind an opacity, the lesion lies in a separate (usually posterior) plane."
+            ],
+            articles: [
+              { label: "Radiopaedia: Silhouette sign", url: "https://radiopaedia.org/articles/silhouette-sign-x-ray?lang=gb" }
+            ],
+            file: "Slide 22 bb.jpg",
+            rid: "Radiopaedia.org, rID: 34857",
+            citation: "Case courtesy of Thuan Tzen Koh, Radiopaedia.org, rID: 34857"
+          },
+          {
+            title: "Interstitial pattern",
+            description: "Abnormal accentuation of the lung's supporting framework (alveolar septa, interlobular septa, and peribronchovascular interstitium).",
+            features: [
+              "<strong>Subtypes:</strong> Linear (e.g., Kerley B lines), reticular (mesh-like), nodular (discrete dots), or mixed reticulonodular shadowing.",
+              "<strong>Differential:</strong> Pulmonary oedema, fibrotic ILDs (IPF, NSIP, CTD-ILD), pneumoconioses, sarcoidosis, and lymphangitic carcinomatosis.",
+              "<strong>Modality note:</strong> CXR has limited sensitivity for fine interstitial detail; HRCT is the gold standard for pattern characterisation."
+            ],
+            articles: [
+              { label: "Radiopaedia: Interstitial lung pattern", url: "https://radiopaedia.org/articles/interstitial-lung-pattern-radiograph?lang=gb" }
+            ],
+            file: "sign05_interstitial_sarcoid.png",
+            rid: "Radiopaedia.org (Pulmonary Sarcoidosis)",
+            citation: "Case courtesy of Dr Aneta Kecler-Pietrzyk, Radiopaedia.org"
+          },
+          {
+            title: "Ground-glass opacity",
+            description: "Hazy, veiled increase in lung opacity through which underlying pulmonary vessels and bronchial margins remain visible.",
+            features: [
+              "<strong>Mechanism:</strong> Partial alveolar filling, interstitial thickening, partial alveolar collapse, or increased capillary blood volume.",
+              "<strong>vs. Consolidation:</strong> Less dense than consolidation, which completely obscures underlying vascular markings.",
+              "<strong>Causes:</strong> Viral/atypical pneumonias (e.g., COVID-19, PCP), oedema/ARDS, alveolar haemorrhage, hypersensitivity pneumonitis, or NSIP."
+            ],
+            articles: [
+              { label: "Radiopaedia: Ground-glass opacification", url: "https://radiopaedia.org/articles/ground-glass-opacification-3?lang=gb" }
+            ],
+            file: "sign06_ggo_rID51604.png",
+            rid: "Radiopaedia.org, rID: 51604",
+            citation: "Case courtesy of Dr Bruno Di Muzio, Radiopaedia.org, rID: 51604"
+          },
+          {
+            title: "Pleural effusion",
+            description: "Accumulation of fluid within the pleural space, typically layering dependently on erect radiographs.",
+            features: [
+              "<strong>Volume thresholds:</strong> ~75 mL blunts the posterior sulcus (lateral CXR); ~175–200 mL blunts the lateral angle (PA CXR).",
+              "<strong>Meniscus &amp; subpulmonic clues:</strong> Larger effusions form a concave lateral meniscus; subpulmonic fluid causes a laterally peaked pseudodiaphragm.",
+              "<strong>Confirmation:</strong> Use thoracic ultrasound or lateral decubitus CXR to confirm free-flowing vs. loculated fluid."
+            ],
+            articles: [
+              { label: "Radiopaedia: Pleural effusion", url: "https://radiopaedia.org/articles/pleural-effusion?lang=gb" }
+            ],
+            file: "Slide 22 cc.jpg",
+            rid: "Radiopaedia.org, rID: 21736",
+            citation: "Case courtesy of Frank Gaillard, Radiopaedia.org, rID: 21736"
+          },
+          {
+            title: "Pneumothorax",
+            description: "Presence of air in the pleural space separating the visceral and parietal pleura.",
+            features: [
+              "<strong>Key CXR features:</strong> Thin, sharp white visceral pleural line parallel to the chest wall with absent vascular markings peripherally.",
+              "<strong>Erect search tip:</strong> Air rises to the apices—carefully inspect above the clavicles on both sides.",
+              "<strong>Tension alert:</strong> Contralateral mediastinal/tracheal shift and depressed hemidiaphragm—a clinical emergency; never delay decompression for CXR."
+            ],
+            articles: [
+              { label: "Radiopaedia: Pneumothorax", url: "https://radiopaedia.org/articles/pneumothorax?lang=gb" }
+            ],
+            file: "Slide 18.jpg",
+            rid: "Radiopaedia.org, rID: 183235",
+            citation: "Case courtesy of Kelvin Feng, Radiopaedia.org, rID: 183235"
+          },
+          {
+            title: "Nodule/mass",
+            description: "Discrete, focal rounded opacity: lesions &lt;3 cm are pulmonary nodules, whereas lesions &ge;3 cm are masses with high malignancy risk.",
+            features: [
+              "<strong>Margins:</strong> Spiculated/irregular margins favour primary carcinoma; smooth, well-defined borders favour granuloma or hamartoma.",
+              "<strong>Calcification clues:</strong> Diffuse, central, laminated, or &ldquo;popcorn&rdquo; calcification favours benignity; eccentric or stippled raises concern.",
+              "<strong>Workup:</strong> Always compare with prior imaging for interval growth and consider CT characterisation."
+            ],
+            articles: [
+              { label: "Radiopaedia: Pulmonary nodule", url: "https://radiopaedia.org/articles/pulmonary-nodule-1?lang=gb" }
+            ],
+            file: "sign09_nodule_rID29150.png",
+            rid: "Radiopaedia.org, rID: 29150",
+            citation: "Case courtesy of Dr Ayush Goel, Radiopaedia.org, rID: 29150"
+          },
+          {
+            title: "Atelectasis",
+            description: "Partial or complete collapse of lung tissue resulting in reduced alveolar space and volume loss.",
+            features: [
+              "<strong>Direct signs:</strong> Interlobar fissure displacement toward the collapse, increased opacity, and crowded bronchovascular markings.",
+              "<strong>Indirect signs:</strong> Ipsilateral mediastinal/tracheal shift, elevated hemidiaphragm, hilar shift, rib crowding, and compensatory hyperinflation.",
+              "<strong>Special sign:</strong> Golden S-sign in RUL collapse indicates an obstructing central hilar mass."
+            ],
+            articles: [
+              { label: "Radiopaedia: Lung atelectasis", url: "https://radiopaedia.org/articles/lung-atelectasis?lang=gb" }
+            ],
+            file: "sign10_atelectasis_rID31087.png",
+            rid: "Radiopaedia.org, rID: 31087",
+            citation: "Case courtesy of Dr Henry Knipe, Radiopaedia.org, rID: 31087"
+          },
+          {
+            title: "Hyperinflation",
+            description: "Increased resting lung volume from air trapping and loss of elastic recoil, classic in obstructive airways disease.",
+            features: [
+              "<strong>Rib &amp; diaphragm signs:</strong> &gt;6–7 anterior ribs (or &gt;10–11 posterior ribs) above flattened, depressed hemidiaphragms.",
+              "<strong>Thoracic contours:</strong> Hyperlucent lung fields, narrow vertical &ldquo;floating&rdquo; heart, and widened retrosternal space (&gt;2.5–3 cm on lateral).",
+              "<strong>Clinical correlation:</strong> Seen in chronic COPD/emphysema (with vascular pruning/bullae) and acute asthma; confirm with spirometry."
+            ],
+            articles: [
+              { label: "Radiopaedia: Lung hyperinflation", url: "https://radiopaedia.org/articles/lung-hyperinflation-1?lang=gb" }
+            ],
+            file: "hyperinflation.jpg",
+            rid: "Radiopaedia.org, Case 10550",
+            citation: "Reference: Radiopaedia.org, Case 10550",
+            url: "https://radiopaedia.org/cases/10550/play?lang=gb"
+          },
+          {
+            title: "Calcification",
+            description: "High-density white opacities caused by dystrophic calcium deposition in healed tissue or metabolic/neoplastic processes.",
+            features: [
+              "<strong>Benign nodule patterns:</strong> Diffuse/solid, central &ldquo;bullseye&rdquo;, or laminated (healed granulomas/TB), and &ldquo;popcorn&rdquo; + fat (hamartoma).",
+              "<strong>Concerning patterns:</strong> Eccentric or stippled calcification within a soft-tissue mass suggests malignancy or calcified metastases (e.g., sarcoma).",
+              "<strong>Metabolic form:</strong> Metastatic pulmonary calcification occurs in chronic renal failure or hyperparathyroidism."
+            ],
+            articles: [
+              { label: "Radiopaedia: Pulmonary calcification", url: "https://radiopaedia.org/articles/pulmonary-calcification?lang=gb" }
+            ],
+            file: "sign12_calcification_rID26902.png",
+            rid: "Radiopaedia.org, rID: 26902",
+            citation: "Case courtesy of Dr Aditya Shetty, Radiopaedia.org, rID: 26902"
+          },
+          {
+            title: "Cavitation",
+            description: "Gas-filled lucent space within a nodule, mass, or consolidation resulting from tissue necrosis or abscess drainage.",
+            features: [
+              "<strong>Wall thickness:</strong> Thin walls (&le;3–4 mm) favour benign cysts/pneumatoceles; thick (&gt;15 mm) or nodular inner walls favour malignancy.",
+              "<strong>CAVITY mnemonic:</strong> <strong>C</strong>ancer (squamous), <strong>A</strong>utoimmune (GPA, rheumatoid), <strong>V</strong>ascular (PE infarct, septic emboli).",
+              "<strong>CAVITY (cont.):</strong> <strong>I</strong>nfection (TB, abscess, fungal), <strong>T</strong>rauma (pneumatocele), <strong>Y</strong>outh (congenital lesions)."
+            ],
+            articles: [
+              { label: "Radiopaedia: Pulmonary cavity", url: "https://radiopaedia.org/articles/pulmonary-cavity-1?lang=gb" },
+              { label: "Radiopaedia: CAVITY mnemonic", url: "https://radiopaedia.org/articles/cavitating-lesions-mnemonic?lang=gb" }
+            ],
+            file: "Cavitation.jpg",
+            rid: "Radiopaedia.org, Case 27749",
+            citation: "Reference: Radiopaedia.org, Case 27749",
+            url: "https://radiopaedia.org/cases/27749/play?lang=gb"
+          },
+          {
+            title: "Reticular pattern",
+            description: "Interlacing mesh-like linear opacities produced by thickened interlobular and intralobular pulmonary septa.",
+            features: [
+              "<strong>Smooth septal thickening:</strong> Classic for hydrostatic pulmonary oedema or lymphangitic carcinomatosis.",
+              "<strong>Irregular/fibrotic reticulation:</strong> Basal/subpleural honeycombing + traction bronchiectasis indicates UIP/IPF.",
+              "<strong>NSIP comparison:</strong> Ground-glass opacity + fine reticulation with subpleural sparing and minimal honeycombing favours NSIP."
+            ],
+            articles: [
+              { label: "Radiopaedia: Reticular interstitial pattern", url: "https://radiopaedia.org/articles/reticular-interstitial-pattern?lang=gb" }
+            ],
+            file: "Slide 24.jpg",
+            rid: "RAIQC / Radiopaedia Reference",
+            citation: "Image courtesy of RAIQC (Interstitial Reticular Pattern)"
+          },
+          {
+            title: "Hilar enlargement",
+            description: "Increased size or lobulated contour of the pulmonary hila from lymphadenopathy, vascular dilatation, or central mass.",
+            features: [
+              "<strong>Sarcoidosis:</strong> Classically bilateral, symmetrical hilar + right paratracheal nodes (&ldquo;1-2-3 / garland sign&rdquo;).",
+              "<strong>Lymphoma:</strong> Often bulky, asymmetric conglomerate nodal masses involving the anterior mediastinum.",
+              "<strong>Infection (TB/fungal):</strong> Typically unilateral or asymmetric; CT may show central necrosis or dense nodal calcification."
+            ],
+            articles: [
+              { label: "Radiopaedia: Bilateral hilar lymphadenopathy", url: "https://radiopaedia.org/articles/bilateral-hilar-lymph-node-enlargement?lang=gb" }
+            ],
+            file: "Hilar enlargement.jpeg",
+            rid: "Radiopaedia.org, Case 71482",
+            citation: "Reference: Radiopaedia.org, Case 71482",
+            url: "https://radiopaedia.org/cases/71482/play?lang=gb"
+          },
+          {
+            title: "Blunting of costophrenic angle",
+            description: "Loss or rounding of the normally sharp, acute angle where the diaphragm meets the lateral or posterior chest wall.",
+            features: [
+              "<strong>Pleural effusion:</strong> Most common cause—~75 mL blunts the posterior sulcus (lateral view); ~200–300 mL blunts the lateral angle (PA).",
+              "<strong>Fluid vs. scarring:</strong> Free fluid shifts on lateral decubitus CXR or ultrasound; fixed pleural thickening (old TB, asbestos, empyema) does not.",
+              "<strong>Mimics:</strong> Marked lung hyperinflation can also flatten the diaphragm and shallow the costophrenic angles."
+            ],
+            articles: [
+              { label: "Radiopaedia: Blunting of costophrenic angle", url: "https://radiopaedia.org/articles/blunting-of-the-costophrenic-angle?lang=gb" }
+            ],
+            file: "Slide 30.png",
+            rid: "Radiopaedia.org, rID: 50364",
+            citation: "Case courtesy of Ian Bickle, Radiopaedia.org, rID: 50364"
+          }
+        ];
+
+        let activeSignIndex = 0;
+
+        function renderSignTabs() {
+          const strip = document.getElementById('signTabs');
+          strip.innerHTML = radiologicalSigns.map((item, idx) =>
+            `<button class="sign-tab ${idx === activeSignIndex ? 'active' : ''}" type="button" onclick="selectSign(${idx})">${idx + 1}. ${item.title}</button>`
+          ).join('');
+        }
+
+        function selectSign(index) {
+          if (index < 0) index = radiologicalSigns.length - 1;
+          if (index >= radiologicalSigns.length) index = 0;
+          activeSignIndex = index;
+
+          const s = radiologicalSigns[activeSignIndex];
+          document.getElementById('signCounter').textContent = `Sign ${activeSignIndex + 1} of ${radiologicalSigns.length}`;
+          document.getElementById('signTitle').textContent = s.title;
+          document.getElementById('signDesc').innerHTML = s.description;
+          document.getElementById('signDetails').innerHTML = (s.features || []).map(f => `<li>${f}</li>`).join('');
+          document.getElementById('signRefLinks').innerHTML = (s.articles || [])
+            .map(a => `<a class="sign-ref-link" href="${a.url}" target="_blank" rel="noopener noreferrer">${a.label} &nearr;</a>`)
+            .join('');
+          document.getElementById('signRidTag').textContent = s.rid;
+          document.getElementById('signPlaceholderLabel').textContent = s.title;
+          document.getElementById('signFileHint').textContent = s.file;
+
+          const citationEl = document.getElementById('signCitation');
+          if (s.url) {
+            const shortUrl = s.url.replace(/^https?:\/\//, '');
+            citationEl.innerHTML = `${s.citation} &bull; <a href="${s.url}" target="_blank" rel="noopener noreferrer">${shortUrl}</a>`;
+          } else {
+            citationEl.textContent = s.citation;
+          }
+
+          const img = document.getElementById('signImg');
+          const placeholder = document.getElementById('signPlaceholder');
+          if (img.getAttribute('src') !== s.file) {
+            placeholder.style.display = 'none';
+            img.style.display = 'block';
+            img.alt = s.title;
+            img.src = s.file;
+          }
+
+          renderSignTabs();
+        }
+
+        function stepSign(delta) {
+          selectSign(activeSignIndex + delta);
+        }
+
+        document.addEventListener('keydown', (e) => {
+          const slideEl = document.getElementById('signsCarouselSlide');
+          if (!slideEl || !slideEl.classList.contains('active')) return;
+          if (e.key === ']') {
+            e.preventDefault();
+            stepSign(1);
+          } else if (e.key === '[') {
+            e.preventDefault();
+            stepSign(-1);
+          }
+        });
+
+        selectSign(0);
+      </script>
+    </section>
+
+    <!-- SLIDE 9: P - PATIENT (slide 7.jpg) -->
+    <section class="slide" data-step="P"
+      data-note="Left/Right comparison principle: verify Patient ID, Name (Norma Lexray), DOB, acquisition date/time, and compare with prior films. Case courtesy of Andrew Dixon, Radiopaedia.org (rID: 31551 / 31541).">
+      <div class="eyebrow">Step 1 &bull; Patient &amp; Context</div>
+      <h2>P — Patient Identification &amp; Prior Comparison</h2>
+      <div class="split-left-text">
+        <div style="display: flex; flex-direction: column; gap: 16px; justify-content: center;">
+          <div class="card highlight-teal">
+            <div style="font-family: monospace; font-size: 0.88rem; color: var(--accent-teal); line-height: 1.6;">
+              <strong>Current Film Check</strong><br>
+              Patient ID: A12345678<br>
+              Patient Name: Norma Lexray<br>
+              Patient DOB: 22/10/1980<br>
+              Date Acquired: 09/11/23 &bull; 09:45 AM
+            </div>
+          </div>
+          <div class="card highlight-amber">
+            <h3>Why Always Check Priors?</h3>
+            <ul class="clean-list" style="margin-top: 8px;">
+              <li><strong>Right patient, right film:</strong> Confirm two–three unique identifiers before interpreting.
+              </li>
+              <li><strong>Chronology matters:</strong> Date and time distinguish acute deterioration from baseline
+                disease.</li>
+              <li><strong>Compare with previous radiographs:</strong> Chronic scarring or cardiomegaly may look alarming
+                without a prior film for comparison.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="radiograph-frame">
+          <div class="radiograph-viewport">
+            <img src="slide 7.jpg" alt="Normal PA Chest Radiograph for patient verification"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="img-placeholder">
+              <span class="rid-tag">Slide 7</span>
+              <span>Patient Verification &amp; Baseline CXR</span>
+              <span class="file-hint">slide 7.jpg</span>
+            </div>
+          </div>
+          <div class="radiograph-caption">
+            <span>Case courtesy of Andrew Dixon, Radiopaedia.org (rID: 31551 / 31541)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 10: R - ROTATION (Slide 8 a.jpg, Slide 8 b.jpg) -->
+    <section class="slide" data-step="RIPE"
+      data-note="Check symmetry of the medial ends of the clavicles relative to the thoracic spinous processes. Cases courtesy of Andrew Dixon, Radiopaedia.org (rID: 31551 / 31541).">
+      <div class="eyebrow">Step 2 &bull; Technical Adequacy (RIPE)</div>
+      <h2>R — Rotation</h2>
+      <div class="split-left-text">
+        <div class="card">
+          <h3>How to Assess Rotation</h3>
+          <ul class="clean-list" style="margin-top: 12px;">
+            <li>Identify the <strong>medial ends of both clavicles</strong>.</li>
+            <li>Locate the <strong>thoracic spinous processes</strong> between them.</li>
+            <li><strong>Well-centred film:</strong> Spinous processes sit equidistant between the medial clavicular
+              heads.</li>
+            <li><strong>Why it matters:</strong> Rotation distorts mediastinal width, mimics tracheal deviation, and
+              creates asymmetric lung lucency.</li>
+          </ul>
+        </div>
+        <div class="grid-2">
+          <div class="radiograph-frame">
+            <div class="radiograph-viewport">
+              <img src="Slide 8 a.jpg" alt="Supine CXR A showing rotation assessment"
+                onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+              <div class="img-placeholder">
+                <span class="rid-tag">Slide 8a</span>
+                <span>Rotation Comparison (Left)</span>
+                <span class="file-hint">Slide 8 a.jpg</span>
+              </div>
+            </div>
+            <div class="radiograph-caption"><span>Andrew Dixon, Radiopaedia.org (rID: 31551)</span></div>
+          </div>
+          <div class="radiograph-frame">
+            <div class="radiograph-viewport">
+              <img src="Slide 8 b.jpg" alt="Supine CXR B showing marked rotation"
+                onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+              <div class="img-placeholder">
+                <span class="rid-tag">Slide 8b</span>
+                <span>Rotated Comparison (Right)</span>
+                <span class="file-hint">Slide 8 b.jpg</span>
+              </div>
+            </div>
+            <div class="radiograph-caption"><span>Andrew Dixon, Radiopaedia.org (rID: 31541)</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 11: I - INSPIRATION (Slide 9 a.jpg, slide 9 b.jpg, slide 9 c.jpg) -->
+    <section class="slide" data-step="RIPE"
+      data-note="Count posterior ribs above the diaphragm: normal is 10-11 posterior ribs. Poor inspiration crowds basal markings and makes the heart look enlarged. Hyperexpansion flattens diaphragms.">
+      <div class="eyebrow">Step 2 &bull; Technical Adequacy (RIPE)</div>
+      <h2>I — Inspiration</h2>
+      <div class="grid-3">
+        <div class="radiograph-frame" style="border-color: var(--accent-teal);">
+          <div class="radiograph-viewport">
+            <img src="Slide 9 a.jpg" alt="Normal inspiration 10-11 posterior ribs"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="img-placeholder">
+              <span class="rid-tag">Slide 9a</span>
+              <span>Normal: 10–11 Posterior Ribs</span>
+              <span class="file-hint">Slide 9 a.jpg</span>
+            </div>
+          </div>
+          <div class="radiograph-caption">
+            <div><strong style="color: var(--accent-teal);">Adequate Inspiration</strong><br>Normal: 10–11 posterior
+              ribs visible above the diaphragm.</div>
+          </div>
+        </div>
+
+        <div class="radiograph-frame">
+          <div class="radiograph-viewport">
+            <img src="slide 9 b.jpg" alt="Under-inspired film with raised diaphragms"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="img-placeholder">
+              <span class="rid-tag">Slide 9b</span>
+              <span>Under-Inspired Film</span>
+              <span class="file-hint">slide 9 b.jpg</span>
+            </div>
+          </div>
+          <div class="radiograph-caption">
+            <div><strong>Under-Inspired</strong><br>Raised diaphragms and denser (whiter) basal lung fields;
+              pseudo-cardiomegaly.</div>
+          </div>
+        </div>
+
+        <div class="radiograph-frame">
+          <div class="radiograph-viewport">
+            <img src="slide 9 c.jpg" alt="Hyperexpanded lungs with flattened diaphragms"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="img-placeholder">
+              <span class="rid-tag">Slide 9c</span>
+              <span>Hyperexpanded (&gt;11 posterior ribs)</span>
+              <span class="file-hint">slide 9 c.jpg</span>
+            </div>
+          </div>
+          <div class="radiograph-caption">
+            <div><strong>Hyperexpanded</strong><br>Flattening of diaphragms (e.g., COPD / acute asthma). Jeremy Jones
+              (rID: 27447)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 12: P - PROJECTION PA vs AP (slide 10 a.jpg, slide 10 b.jpg) -->
+    <section class="slide" data-step="RIPE"
+      data-note="Always check the projection label. Left: PA film (rID: 18394). Right: AP erect mobile film (rID: 41941) performed on acutely unwell patients.">
+      <div class="eyebrow">Step 2 &bull; Technical Adequacy (RIPE)</div>
+      <h2>P — Projection (PA vs. AP)</h2>
+      <div class="grid-2">
+        <div class="radiograph-frame" style="border-color: var(--accent-teal);">
+          <div class="radiograph-viewport">
+            <img src="slide 10 a.jpg" alt="PA Chest X-Ray projection"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="img-placeholder">
+              <span class="rid-tag">Slide 10a &bull; rID: 18394</span>
+              <span>PA Projection (Standard)</span>
+              <span class="file-hint">slide 10 a.jpg</span>
+            </div>
+          </div>
+          <div class="radiograph-caption">
+            <div><strong style="color: var(--accent-teal);">PA (Posteroanterior)</strong><br>Standard departmental film;
+              scapulae cleared laterally; accurate heart size. Usman Bashir (rID: 18394)</div>
+          </div>
+        </div>
+
+        <div class="radiograph-frame" style="border-color: var(--accent-amber);">
+          <div class="radiograph-viewport">
+            <img src="slide 10 b.jpg" alt="AP Erect Mobile Chest X-Ray projection"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="img-placeholder">
+              <span class="rid-tag">Slide 10b &bull; rID: 41941</span>
+              <span>AP Erect Mobile Projection</span>
+              <span class="file-hint">slide 10 b.jpg</span>
+            </div>
+          </div>
+          <div class="radiograph-caption">
+            <div><strong style="color: var(--accent-amber);">AP (Anteroposterior)</strong><br>Portable / acutely unwell
+              patients; magnifies the cardiac silhouette. Craig Hacking (rID: 41941)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 13: PROJECTION GEOMETRY (slide 11 a.png, slide 11 b.png) -->
+    <section class="slide" data-step="RIPE"
+      data-note="Compare beam divergence: in PA the anterior heart sits close to the detector (minimal magnification); in AP the heart sits further from the posterior detector and appears artificially enlarged.">
+      <div class="eyebrow">Step 2 &bull; Technical Adequacy (RIPE)</div>
+      <h2>Projection Geometry: Why AP Magnifies the Heart</h2>
+      <div class="grid-2">
+        <div class="radiograph-frame" style="border-color: var(--accent-teal);">
+          <div class="radiograph-viewport light-bg">
+            <img src="slide 11 a.png" alt="PA beam geometry showing minimal cardiac magnification"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="img-placeholder">
+              <span class="rid-tag">Slide 11a</span>
+              <span>PA Beam Geometry (Posterior &rarr; Anterior)</span>
+              <span class="file-hint">slide 11 a.png</span>
+            </div>
+          </div>
+          <div class="radiograph-caption">
+            <div><strong style="color: var(--accent-teal);">PA Beam Geometry</strong><br>Heart rests against the
+              detector plate; true cardiothoracic ratio (&lt;50% normal).</div>
+          </div>
+        </div>
+
+        <div class="radiograph-frame" style="border-color: var(--accent-amber);">
+          <div class="radiograph-viewport light-bg">
+            <img src="slide 11 b.png" alt="AP beam geometry showing cardiac magnification"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="img-placeholder">
+              <span class="rid-tag">Slide 11b</span>
+              <span>AP Beam Geometry (Anterior &rarr; Posterior)</span>
+              <span class="file-hint">slide 11 b.png</span>
+            </div>
+          </div>
+          <div class="radiograph-caption">
+            <div><strong style="color: var(--accent-amber);">AP Beam Geometry</strong><br>Diverging X-ray beam magnifies
+              the anterior heart shadow; cannot reliably diagnose cardiomegaly.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 14: E - EXPOSURE (Slide 12.png) -->
+    <section class="slide" data-step="RIPE"
+      data-note="Adequate penetration/exposure: you should just be able to see the thoracic vertebral bodies through the cardiac shadow. Case courtesy of Andrew Dixon, Radiopaedia.org (rID: 36676).">
+      <div class="eyebrow">Step 2 &bull; Technical Adequacy (RIPE)</div>
+      <h2>E — Exposure (Penetration)</h2>
+      <div class="split-left-text">
+        <div class="card">
+          <h3>Assessing Film Penetration</h3>
+          <ul class="clean-list" style="margin-top: 12px;">
+            <li><strong>Correct exposure:</strong> Thoracic vertebral bodies and intervertebral disc spaces are faintly
+              visible behind the heart shadow.</li>
+            <li><strong>Under-exposed (too white):</strong> Vertebrae invisible behind heart; lungs appear falsely hazy,
+              mimicking consolidation or effusion.</li>
+            <li><strong>Over-exposed (too dark):</strong> Lungs look overly lucent; fine peripheral vascular markings or
+              small pneumothoraces disappear.</li>
+          </ul>
+        </div>
+        <div class="radiograph-frame">
+          <div class="radiograph-viewport light-bg">
+            <img src="Slide 12.png" alt="Adequate exposure showing vertebral bodies behind cardiac shadow"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="img-placeholder">
+              <span class="rid-tag">Slide 12 &bull; rID: 36676</span>
+              <span>Thoracic Vertebrae Visible Behind Heart</span>
+              <span class="file-hint">Slide 12.png</span>
+            </div>
+          </div>
+          <div class="radiograph-caption">
+            <div><strong>Adequate Exposure</strong> &bull; Spinous processes &amp; vertebral bodies remain visible
+              retrocardially. Andrew Dixon (rID: 36676)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 15: A - AIRWAYS (Slide 13.jpg, slide 13 b.png) -->
+    <section class="slide" data-step="A"
+      data-note="Check trachea, carina, left and right main bronchi to the hilar regions. Notice the right main bronchus is wider and more vertical than the left.">
+      <div class="eyebrow">Step 3 &bull; A — Airways</div>
+      <h2>A — Airways: Trachea, Carina &amp; Main Bronchi</h2>
+      <div class="grid-2">
+        <div class="radiograph-frame">
+          <div class="radiograph-viewport">
+            <img src="Slide 13.jpg" alt="Coronal CT of trachea, carina, and main bronchi"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="img-placeholder">
+              <span class="rid-tag">Slide 13a</span>
+              <span>Coronal CT — Airway Anatomy</span>
+              <span class="file-hint">Slide 13.jpg</span>
+            </div>
+          </div>
+          <div class="radiograph-caption">
+            <div><strong>Coronal CT Reference</strong><br>Right main bronchus is shorter, wider, and more
+              vertical—explaining right-sided aspiration/intubation.</div>
+          </div>
+        </div>
+
+        <div class="radiograph-frame">
+          <div class="radiograph-viewport">
+            <img src="slide 13 b.png" alt="CXR highlighting trachea, carina, and main bronchi"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="img-placeholder">
+              <span class="rid-tag">Slide 13b</span>
+              <span>CXR Airway Landmarks</span>
+              <span class="file-hint">slide 13 b.png</span>
+            </div>
+          </div>
+          <div class="radiograph-caption">
+            <div><strong>CXR Assessment</strong><br>Verify midline trachea, sharp carina (~T4/T5), and unobstructed main
+              bronchi to the hila.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 16: A - AIRWAY PATHOLOGY (Slide 14.jpg) -->
+    <section class="slide" data-step="A"
+      data-note="The trachea is severely narrowed and displaced to the right, likely from a superior mediastinal mass such as a goitre. Case courtesy of Craig Hacking, Radiopaedia.org (rID: 153510).">
+      <div class="eyebrow">Step 3 &bull; A — Airway Pathology</div>
+      <h2>Airway Pathology: Deviation &amp; Compression</h2>
+      <div class="split-balanced">
+        <div class="card">
+          <h3>Tracheal Shift: Pushed vs. Pulled</h3>
+          <ul class="clean-list" style="margin-top: 10px;">
+            <li><strong>Pushed away</strong> from pathology: Tension pneumothorax, large pleural effusion, superior
+              mediastinal mass (e.g., retrosternal goitre).</li>
+            <li><strong>Pulled toward</strong> pathology: Lobar collapse (atelectasis), pneumonectomy, or apical
+              fibrosis.</li>
+            <li><strong>Always trace the air column:</strong> Look for focal luminal narrowing as well as lateral
+              displacement.</li>
+          </ul>
+          <button class="reveal-btn" onclick="toggleReveal(this)">Reveal Case Finding</button>
+          <div class="reveal-box">
+            <strong>Finding:</strong> Superior mediastinal mass (goitre) severely narrowing and displacing the trachea
+            to the <strong>right</strong>. Lungs are clear with no pneumothorax or effusion (<em>Craig Hacking, rID:
+              153510</em>).
+          </div>
+        </div>
+        <div class="radiograph-frame">
+          <div class="radiograph-viewport">
+            <img src="Slide 14.jpg" alt="CXR showing tracheal narrowing and rightward deviation from goitre"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="img-placeholder">
+              <span class="rid-tag">Slide 14 &bull; rID: 153510</span>
+              <span>Tracheal Narrowing &amp; Deviation</span>
+              <span class="file-hint">Slide 14.jpg</span>
+            </div>
+          </div>
+          <div class="radiograph-caption">
+            <span>Craig Hacking, Radiopaedia.org (rID: 153510)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 17: B - BREATHING SYSTEMATIC REVIEW (slide 15.png) -->
+    <section class="slide" data-step="B"
+      data-note="Follow the lung markings all the way to the edge of the chest wall—and inspect behind the heart shadow for hidden retrocardiac pathology. Case: Andrew Dixon (rID: 36676).">
+      <div class="eyebrow">Step 4 &bull; B — Breathing</div>
+      <h2>B — Breathing: Lung Markings &amp; Blind Spots</h2>
+      <div class="split-left-text">
+        <div class="card">
+          <h3>Systematic Lung Parenchyma Check</h3>
+          <ul class="clean-list" style="margin-top: 12px;">
+            <li><strong>Compare left vs. right</strong> zone by zone for symmetry of lucency and density.</li>
+            <li><strong>Trace vascular markings</strong> all the way to the peripheral chest wall—absent peripheral
+              markings suggest pneumothorax.</li>
+            <li><strong>Check the retrocardiac area:</strong> Vascular markings should remain visible behind the heart
+              shadow; focal whiteout here signals LLL consolidation or collapse.</li>
+          </ul>
+        </div>
+        <div class="radiograph-frame">
+          <div class="radiograph-viewport light-bg">
+            <img src="slide 15.png" alt="Zoomed retrocardiac view showing normal lung markings behind the heart"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="img-placeholder">
+              <span class="rid-tag">Slide 15 &bull; rID: 36676</span>
+              <span>Retrocardiac Lung Markings</span>
+              <span class="file-hint">slide 15.png</span>
+            </div>
+          </div>
+          <div class="radiograph-caption">
+            <div><strong>Don't Miss the Retrocardiac Space</strong> &bull; Andrew Dixon (rID: 36676)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 18: B - LOBES AND ZONES (Slide 16.png) -->
+    <section class="slide" data-step="B"
+      data-note="R lung has 3 lobes, L lung has 2 lobes. Because lobes overlap in 2D, CXR descriptions often use apical, upper, mid, and lower zones. Silhouette sign helps localise lesions. Case: Phillip Marsh (rID: 58938).">
+      <div class="eyebrow">Step 4 &bull; B — Breathing</div>
+      <h2>Breathing — Lobes vs. Radiographic Zones</h2>
+      <div class="split-left-text">
+        <div class="card">
+          <h3>Anatomy &amp; Silhouette Principle</h3>
+          <ul class="clean-list" style="margin-top: 10px;">
+            <li><strong>Anatomical lobes:</strong> Right lung has <strong>3 lobes</strong> (upper, middle, lower); left
+              lung has <strong>2 lobes</strong> (upper + lingula, lower).</li>
+            <li><strong>Radiographic zones:</strong> Apical, upper, mid, and lower zones describe 2D position without
+              assuming lobe boundaries.</li>
+            <li><strong>Silhouette sign:</strong> An interface is only visible between two different densities—loss of a
+              normal heart or diaphragm border localises where consolidation sits.</li>
+          </ul>
+        </div>
+        <div class="radiograph-frame">
+          <div class="radiograph-viewport light-bg">
+            <img src="Slide 16.png"
+              alt="Diagram of lung lobes on the left and apical/upper/mid/lower zones on the right"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="img-placeholder">
+              <span class="rid-tag">Slide 16 &bull; rID: 58938</span>
+              <span>Lung Lobes vs. Radiographic Zones</span>
+              <span class="file-hint">Slide 16.png</span>
+            </div>
+          </div>
+          <div class="radiograph-caption">
+            <div><strong>Lobes &amp; Zones</strong> &bull; Phillip Marsh, Radiopaedia.org (rID: 58938)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 19: B - BILATERAL PNEUMOTHORAX (Slide 17.png) -->
+    <section class="slide" data-step="B"
+      data-note="Case courtesy of Hani Makky Al Salam, Radiopaedia.org (rID: 12353): Bilateral pneumothorax—always check both apices (right pleural edge is more obvious, avoid search satisfaction!).">
+      <div class="eyebrow">Step 4 &bull; B — Breathing: Pleural Air</div>
+      <h2>Pneumothorax: Always Check Both Apices</h2>
+      <div class="split-left-text">
+        <div class="card highlight-rose">
+          <h3>Radiographic Features of Pneumothorax</h3>
+          <ul class="clean-list" style="margin-top: 12px;">
+            <li><strong>Visible visceral pleural edge</strong> (thin white line) separated from the chest wall.</li>
+            <li><strong>Absent lung markings</strong> peripheral to the pleural line.</li>
+            <li><strong>Apical accumulation:</strong> Air rises to the apices on erect films—look carefully above the
+              clavicles.</li>
+            <li><strong>Avoid search satisfaction:</strong> This case shows <strong>bilateral pneumothoraces</strong>
+              (right side more obvious, left side subtle!).</li>
+          </ul>
+        </div>
+        <div class="radiograph-frame">
+          <div class="radiograph-viewport">
+            <img src="Slide 17.png" alt="Bilateral pneumothorax with dotted yellow pleural lines at both apices"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="img-placeholder">
+              <span class="rid-tag">Slide 17 &bull; rID: 12353</span>
+              <span>Bilateral Pneumothorax</span>
+              <span class="file-hint">Slide 17.png</span>
+            </div>
+          </div>
+          <div class="radiograph-caption">
+            <div><strong>Bilateral Pneumothoraces</strong> &bull; Hani Makky Al Salam, Radiopaedia.org (rID: 12353)
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 20: B - LARGE LEFT PNEUMOTHORAX (Slide 18.jpg) -->
+    <section class="slide" data-step="B"
+      data-note="Case courtesy of Kelvin Feng, Radiopaedia.org (rID: 183235): Acute onset chest pain and shortness of breath after vaping. Atraumatic primary spontaneous pneumothorax.">
+      <div class="eyebrow">Step 4 &bull; B — Breathing: Acute Presentation</div>
+      <h2>Case Focus: Acute Chest Pain &amp; SOB</h2>
+      <div class="split-balanced">
+        <div class="card">
+          <h3>Clinical Vignette</h3>
+          <p style="color: var(--text-secondary); line-height: 1.55; margin-top: 6px;">
+            Young adult presenting with <strong>acute-onset pleuritic chest pain</strong> and <strong>shortness of
+              breath</strong> after vaping. Atraumatic.
+          </p>
+          <ul class="clean-list" style="margin-top: 14px;">
+            <li>Compare the left hemithorax lung markings against the right.</li>
+            <li>Assess for signs of tension (mediastinal shift, depressed hemidiaphragm, haemodynamic instability).</li>
+          </ul>
+          <button class="reveal-btn" onclick="toggleReveal(this)">Reveal Case Finding</button>
+          <div class="reveal-box">
+            <strong>Finding:</strong> Large <strong>left-sided atraumatic pneumothorax</strong> with collapsed left lung
+            margin clearly visible. Tension is a <em>clinical</em> diagnosis—always assess observations before imaging
+            if unstable (<em>Kelvin Feng, rID: 183235</em>).
+          </div>
+        </div>
+        <div class="radiograph-frame">
+          <div class="radiograph-viewport">
+            <img src="Slide 18.jpg" alt="Large left-sided pneumothorax"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="img-placeholder">
+              <span class="rid-tag">Slide 18 &bull; rID: 183235</span>
+              <span>Large Left Pneumothorax</span>
+              <span class="file-hint">Slide 18.jpg</span>
+            </div>
+          </div>
+          <div class="radiograph-caption">
+            <span>Kelvin Feng, Radiopaedia.org (rID: 183235)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 21: B - AIR BRONCHOGRAMS (Slide 20.jpg) -->
+    <section class="slide" data-step="B"
+      data-note="Normally you can only trace blood vessels in the lung. When alveoli fill with fluid/pus/blood, they turn white and outline the dark air-filled bronchi—creating an air bronchogram.">
+      <div class="eyebrow">Step 4 &bull; B — Breathing: Consolidation Mechanism</div>
+      <h2>Breathing — “Air Bronchograms”</h2>
+      <div class="split-left-text">
+        <div class="card">
+          <h3>How Air Bronchograms Form</h3>
+          <ul class="clean-list" style="margin-top: 12px;">
+            <li><strong>Normal lung:</strong> Air-filled alveoli surround air-filled bronchi—so airway walls blend in
+              and only blood vessels are seen.</li>
+            <li><strong>Alveolar filling:</strong> When alveoli fill with <strong>pus, fluid, or blood</strong>, they
+              become radiopaque (white).</li>
+            <li><strong>Air bronchogram:</strong> Dark, branching air-filled bronchi become starkly outlined against the
+              white consolidated lung—confirming <em>alveolar</em> rather than purely pleural pathology.</li>
+          </ul>
+        </div>
+        <div class="radiograph-frame">
+          <div class="radiograph-viewport">
+            <img src="Slide 20.jpg" alt="Diagram illustrating air bronchograms within consolidated lung"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="img-placeholder">
+              <span class="rid-tag">Slide 20</span>
+              <span>Air Bronchogram Mechanism</span>
+              <span class="file-hint">Slide 20.jpg</span>
+            </div>
+          </div>
+          <div class="radiograph-caption">
+            <div><strong>Air Bronchogram Sign</strong> &bull; Patent air-filled bronchi silhouetted by dense alveolar
+              consolidation.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 22: B - CONSOLIDATION EXAMPLES (Slide 21 a.png, Slide 21 b.png) -->
+    <section class="slide" data-step="B"
+      data-note="Left: LLL pneumonia (Henry Knipe, rID: 31388) preserving left heart border or blurring descending aorta/hemidiaphragm. Right: RML pneumonia (Garth Kruger, rID: 21938) showing air bronchograms and loss of right heart border.">
+      <div class="eyebrow">Step 4 &bull; B — Breathing: Lobar Localisation</div>
+      <h2>Consolidation &amp; the Silhouette Sign</h2>
+      <div class="grid-2">
+        <div class="radiograph-frame">
+          <div class="radiograph-viewport">
+            <img src="Slide 21 a.png" alt="Left lower lobe pneumonia"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="img-placeholder">
+              <span class="rid-tag">Slide 21a &bull; rID: 31388</span>
+              <span>Left Lower Lobe Pneumonia</span>
+              <span class="file-hint">Slide 21 a.png</span>
+            </div>
+          </div>
+          <div class="radiograph-caption">
+            <div><strong>Left Lower Lobe (LLL) Pneumonia</strong><br>Basal airspace opacity obscuring left hemidiaphragm
+              while left heart border remains crisp. Henry Knipe (rID: 31388)</div>
+          </div>
+        </div>
+
+        <div class="radiograph-frame">
+          <div class="radiograph-viewport">
+            <img src="Slide 21 b.png"
+              alt="Right middle lobe pneumonia with air bronchograms and loss of right heart border"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="img-placeholder">
+              <span class="rid-tag">Slide 21b &bull; rID: 21938</span>
+              <span>Right Middle Lobe Pneumonia</span>
+              <span class="file-hint">Slide 21 b.png</span>
+            </div>
+          </div>
+          <div class="radiograph-caption">
+            <div><strong>Right Middle Lobe (RML) Pneumonia</strong><br>Air bronchograms + <strong>loss of right heart
+                border</strong> (silhouette sign) bounded by horizontal fissure. Garth Kruger (rID: 21938)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 23: B - NOT ALL CONSOLIDATION IS PNEUMONIA (Slide 22 aa.jpg, Slide 22 bb.jpg, Slide 22 cc.jpg) -->
+    <section class="slide" data-step="B"
+      data-note="Not all consolidation is pneumonia! Left: Pulmonary contusion (rID: 31631) with air bronchograms, deep sulcus sign, subcutaneous emphysema, R clavicle fracture. Middle: LUL pneumonia (rID: 34857). Right: Large left pleural effusion (rID: 21736, no bronchograms!).">
+      <div class="eyebrow">Step 4 &bull; B — Breathing: Differential Opacities</div>
+      <h2>Not All Opacification Is Pneumonia</h2>
+      <div class="grid-3">
+        <div class="radiograph-frame">
+          <div class="radiograph-viewport">
+            <img src="Slide 22 aa.jpg"
+              alt="Pulmonary contusion with bilateral chest drains, subcutaneous emphysema, and right clavicle fracture"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="img-placeholder">
+              <span class="rid-tag">Slide 22a &bull; rID: 31631</span>
+              <span>Pulmonary Contusion</span>
+              <span class="file-hint">Slide 22 aa.jpg</span>
+            </div>
+          </div>
+          <div class="radiograph-caption">
+            <div><strong>Pulmonary Contusion</strong><br>Air bronchograms + trauma clues (R clavicle fracture, chest
+              drains, deep sulcus sign, subcutaneous emphysema). Andrew Dixon (rID: 31631)</div>
+          </div>
+        </div>
+
+        <div class="radiograph-frame">
+          <div class="radiograph-viewport">
+            <img src="Slide 22 bb.jpg" alt="Left upper lobe pneumonia"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="img-placeholder">
+              <span class="rid-tag">Slide 22b &bull; rID: 34857</span>
+              <span>LUL Pneumonia</span>
+              <span class="file-hint">Slide 22 bb.jpg</span>
+            </div>
+          </div>
+          <div class="radiograph-caption">
+            <div><strong>LUL Pneumonia</strong><br>Left midzone consolidation with air bronchograms and loss of left
+              heart border (lingula/LUL). Thuan Tzen Koh (rID: 34857)</div>
+          </div>
+        </div>
+
+        <div class="radiograph-frame">
+          <div class="radiograph-viewport">
+            <img src="Slide 22 cc.jpg" alt="Large left pleural effusion with no air bronchograms"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="img-placeholder">
+              <span class="rid-tag">Slide 22c &bull; rID: 21736</span>
+              <span>Pleural Effusion (No Bronchograms)</span>
+              <span class="file-hint">Slide 22 cc.jpg</span>
+            </div>
+          </div>
+          <div class="radiograph-caption">
+            <div><strong>Pleural Effusion (No Bronchograms!)</strong><br>Dense, homogeneous left lower/mid opacification
+              with meniscus and no internal air bronchograms. Frank Gaillard (rID: 21736)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 24: B - PULMONARY OEDEMA / BAT'S WINGS (Slide 23.jpg) -->
+    <section class="slide" data-step="B"
+      data-note="Airspace or alveolar oedema around the hila creates the classic 'bat's wing' distribution. Image from RAIQC.">
+      <div class="eyebrow">Step 4 &bull; B — Breathing: Alveolar Oedema</div>
+      <h2>Pulmonary Oedema — “Bat’s Wing” Sign</h2>
+      <div class="split-left-text">
+        <div class="card highlight-amber">
+          <h3>Alveolar Pulmonary Oedema</h3>
+          <ul class="clean-list" style="margin-top: 12px;">
+            <li><strong>Perihilar airspace shadowing:</strong> Symmetrical bilateral alveolar opacities radiating from
+              the hila with peripheral sparing (“bat’s wings”).</li>
+            <li><strong>Associated signs of heart failure:</strong> Cardiomegaly, upper lobe pulmonary venous diversion,
+              Kerley B lines, and pleural effusions.</li>
+            <li><strong>Correlate clinically:</strong> Acute dyspnoea, orthopnoea, basal crepitations, elevated JVP.
+            </li>
+          </ul>
+        </div>
+        <div class="radiograph-frame">
+          <div class="radiograph-viewport">
+            <img src="Slide 23.jpg" alt="CXR showing perihilar bat's wing alveolar oedema"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="img-placeholder">
+              <span class="rid-tag">Slide 23</span>
+              <span>Perihilar Alveolar Oedema (Bat's Wings)</span>
+              <span class="file-hint">Slide 23.jpg</span>
+            </div>
+          </div>
+          <div class="radiograph-caption">
+            <div><strong>Bat’s Wing Distribution</strong> &bull; Perihilar airspace oedema (RAIQC).</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 25: B - INTERSTITIAL LUNG DISEASE (Slide 24.jpg) -->
+    <section class="slide" data-step="B"
+      data-note="Interstitial lung disease is not due to infection or cardiac failure; it may be acute, subacute, or chronic, typically associated with pulmonary fibrosis (reticulation, reticulonodular shadowing, volume loss).">
+      <div class="eyebrow">Step 4 &bull; B — Breathing: Interstitial Pattern</div>
+      <h2>Interstitial Lung Disease (ILD)</h2>
+      <div class="split-left-text">
+        <div class="card">
+          <h3>Key Interstitial Patterns</h3>
+          <ul class="clean-list" style="margin-top: 12px;">
+            <li><strong>Not infection or heart failure:</strong> May be acute, subacute, or chronic; classically linked
+              with pulmonary fibrosis.</li>
+            <li><strong>Reticulation:</strong> Interlacing mesh/net-like linear shadows from fibrotic tissue deposition.
+            </li>
+            <li><strong>Reticulonodular shadowing:</strong> Combination of lace-like lines and small nodular opacities.
+            </li>
+            <li><strong>Fibrotic volume loss:</strong> Smaller lungs and distorted anatomy (displaced hila).</li>
+          </ul>
+        </div>
+        <div class="radiograph-frame">
+          <div class="radiograph-viewport">
+            <img src="Slide 24.jpg" alt="CXR showing reticulonodular markings in interstitial lung disease"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="img-placeholder">
+              <span class="rid-tag">Slide 24</span>
+              <span>Reticulonodular Markings in ILD</span>
+              <span class="file-hint">Slide 24.jpg</span>
+            </div>
+          </div>
+          <div class="radiograph-caption">
+            <div><strong>Reticulonodular Shadowing</strong> &bull; Diffuse interstitial pattern (RAIQC).</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 26: C - CARDIAC ANATOMY (Slide 25.png) -->
+    <section class="slide" data-step="C"
+      data-note="Review normal cardiomediastinal contours: Right border = SVC & Right Atrium (plus IVC); Left border = Aortic arch, Main Pulmonary Artery, Left Ventricle. Courtesy of Vincent Tatco (rID: 46331).">
+      <div class="eyebrow">Step 5 &bull; C — Cardiac &amp; Mediastinum</div>
+      <h2>C — Cardiac &amp; Mediastinal Borders</h2>
+      <div class="split-left-text">
+        <div class="card">
+          <h3>Normal Border Anatomy</h3>
+          <ul class="clean-list" style="margin-top: 12px;">
+            <li><strong>Right mediastinal border:</strong> Superior vena cava (SVC), <strong>Right Atrium</strong>, and
+              inferior vena cava (IVC).</li>
+            <li><strong>Left mediastinal border:</strong> Aortic knuckle (aorta), <strong>Main Pulmonary
+                Artery</strong>, and <strong>Left Ventricle</strong>.</li>
+            <li><strong>Why borders matter:</strong> Loss of a crisp border indicates adjacent consolidation or mass
+              (silhouette sign); widening suggests effusion, aneurysm, or lymphadenopathy.</li>
+          </ul>
+        </div>
+        <div class="radiograph-frame">
+          <div class="radiograph-viewport light-bg">
+            <img src="Slide 25.png"
+              alt="Annotated CXR overlay showing SVC, Right Atrium, IVC, Aorta, Main Pulmonary Artery, and Left Ventricle"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="img-placeholder">
+              <span class="rid-tag">Slide 25 &bull; rID: 46331</span>
+              <span>Mediastinal &amp; Cardiac Chamber Borders</span>
+              <span class="file-hint">Slide 25.png</span>
+            </div>
+          </div>
+          <div class="radiograph-caption">
+            <div><strong>Mediastinal Silhouette</strong> &bull; Vincent Tatco, Radiopaedia.org (rID: 46331)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 27: C - CARDIOTHORACIC RATIO (Slide 26a.png, Slide 26b.png) -->
+    <section class="slide" data-step="C"
+      data-note="Measure maximum cardiac width divided by maximum internal thoracic width on a PA film: normal is <50%. Left: Andrew Dixon (rID: 36676). Right: Sarmad Aslam (rID: 79296).">
+      <div class="eyebrow">Step 5 &bull; C — Cardiac Size</div>
+      <h2>C — Cardiothoracic Ratio (PA Projection)</h2>
+      <div class="grid-2">
+        <div class="radiograph-frame" style="border-color: var(--accent-teal);">
+          <div class="radiograph-viewport light-bg">
+            <img src="Slide 26a.png" alt="Normal cardiothoracic ratio less than 50 percent on PA CXR"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="img-placeholder">
+              <span class="rid-tag">Slide 26a &bull; rID: 36676</span>
+              <span>Normal CTR (&lt;50%)</span>
+              <span class="file-hint">Slide 26a.png</span>
+            </div>
+          </div>
+          <div class="radiograph-caption">
+            <div><strong style="color: var(--accent-teal);">Normal Heart Size (&lt;50%)</strong><br>Max cardiac width
+              &lt; half the internal thoracic diameter on an adequate PA film. Andrew Dixon (rID: 36676)</div>
+          </div>
+        </div>
+
+        <div class="radiograph-frame" style="border-color: var(--accent-rose);">
+          <div class="radiograph-viewport light-bg">
+            <img src="Slide 26b.png" alt="Cardiomegaly with CTR greater than 50 percent on PA CXR"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="img-placeholder">
+              <span class="rid-tag">Slide 26b &bull; rID: 79296</span>
+              <span>Cardiomegaly (CTR &gt;50%)</span>
+              <span class="file-hint">Slide 26b.png</span>
+            </div>
+          </div>
+          <div class="radiograph-caption">
+            <div><strong style="color: var(--accent-rose);">Cardiomegaly (&gt;50% on PA)</strong><br>Markedly enlarged
+              cardiac silhouette on PA projection. Sarmad Aslam (rID: 79296)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 28: C - CARDIAC HARDWARE & LINES (Slide 27.jpg) -->
+    <section class="slide" data-step="C"
+      data-note="75y M post-cardiac valve replacement requiring assessment of lines and tubes. Case courtesy of Ashesh Ishwarlal Ranchod, Radiopaedia.org (rID: 211726).">
+      <div class="eyebrow">Step 5 &bull; C — Cardiac Interventions</div>
+      <h2>Cardiac Case: Post-Valve Replacement</h2>
+      <div class="split-balanced">
+        <div class="card">
+          <h3>Case Context</h3>
+          <p style="color: var(--text-secondary); line-height: 1.55; margin-top: 6px;">
+            <strong>75-year-old male</strong>, post-cardiac valve replacement, requiring systematic assessment of
+            surgical hardware, lines, and tubes.
+          </p>
+          <ul class="clean-list" style="margin-top: 12px;">
+            <li>Inspect the midline sternotomy closure.</li>
+            <li>Identify the metallic valve ring and trace any central lines or pacing/ECG leads.</li>
+          </ul>
+          <button class="reveal-btn" onclick="toggleReveal(this)">Reveal Findings</button>
+          <div class="reveal-box">
+            <strong>Findings:</strong> Midline sternotomy closure plates/wires, prosthetic valve ring in situ, right
+            internal jugular central venous line terminating near the cavoatrial junction, and external ECG monitoring
+            leads (<em>Ashesh Ishwarlal Ranchod, rID: 211726</em>).
+          </div>
+        </div>
+        <div class="radiograph-frame">
+          <div class="radiograph-viewport">
+            <img src="Slide 27.jpg"
+              alt="Post-cardiac valve replacement CXR showing sternotomy wires, valve ring, and lines"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="img-placeholder">
+              <span class="rid-tag">Slide 27 &bull; rID: 211726</span>
+              <span>Post-Valve Replacement CXR</span>
+              <span class="file-hint">Slide 27.jpg</span>
+            </div>
+          </div>
+          <div class="radiograph-caption">
+            <span>Ashesh Ishwarlal Ranchod, Radiopaedia.org (rID: 211726)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 29: D - DIAPHRAGMS NORMAL (Slide 28.png) -->
+    <section class="slide" data-step="D"
+      data-note="Right hemidiaphragm sits higher than left (due to the liver). Check crisp costophrenic and cardiophrenic angles. Abnormalities may be above, within, or below the diaphragm.">
+      <div class="eyebrow">Step 6 &bull; D — Diaphragms</div>
+      <h2>D — Diaphragms: Contours &amp; Angles</h2>
+      <div class="split-left-text">
+        <div class="card">
+          <h3>Normal Diaphragm Assessment</h3>
+          <ul class="clean-list" style="margin-top: 12px;">
+            <li><strong>Height:</strong> Right hemidiaphragm is normally slightly higher than the left (pushed up by the
+              liver).</li>
+            <li><strong>Sharp angles:</strong> Both <strong>costophrenic</strong> and <strong>cardiophrenic</strong>
+              angles should be crisp and acute.</li>
+            <li><strong>Aetiological grouping:</strong> Divide abnormalities into <em>above the diaphragm</em>
+              (effusion, collapse), <em>diaphragmatic</em> (eventration, hernia), and <em>below the diaphragm</em>
+              (pneumoperitoneum, hepatomegaly).</li>
+          </ul>
+        </div>
+        <div class="radiograph-frame">
+          <div class="radiograph-viewport light-bg">
+            <img src="Slide 28.png" alt="Normal diaphragm contours, costophrenic and cardiophrenic angles"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="img-placeholder">
+              <span class="rid-tag">Slide 28 &bull; rID: 36676</span>
+              <span>Normal Diaphragmatic Contours</span>
+              <span class="file-hint">Slide 28.png</span>
+            </div>
+          </div>
+          <div class="radiograph-caption">
+            <div><strong>Normal Diaphragms</strong> &bull; Andrew Dixon, Radiopaedia.org (rID: 36676)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 30: D - PLEURAL EFFUSION COMPARISON (Slide 29 a.jpg, Slide 29 b.jpg) -->
+    <section class="slide" data-step="D"
+      data-note="Left: Normal (rID: 36676). Right: 35y M post chest infection with right-sided pleural effusion blunting the right costophrenic angle (Frank Gaillard, rID: 25595).">
+      <div class="eyebrow">Step 6 &bull; D — Diaphragms: Blunted Angles</div>
+      <h2>Diaphragms: Normal vs. Pleural Effusion</h2>
+      <div class="grid-2">
+        <div class="radiograph-frame" style="border-color: var(--accent-teal);">
+          <div class="radiograph-viewport">
+            <img src="Slide 29 a.jpg" alt="Normal sharp costophrenic angles"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="img-placeholder">
+              <span class="rid-tag">Slide 29a &bull; rID: 36676</span>
+              <span>Normal Costophrenic Angles</span>
+              <span class="file-hint">Slide 29 a.jpg</span>
+            </div>
+          </div>
+          <div class="radiograph-caption">
+            <div><strong style="color: var(--accent-teal);">Normal</strong><br>Sharp right and left costophrenic angles
+              with clear domes. Andrew Dixon (rID: 36676)</div>
+          </div>
+        </div>
+
+        <div class="radiograph-frame" style="border-color: var(--accent-amber);">
+          <div class="radiograph-viewport">
+            <img src="Slide 29 b.jpg" alt="Right pleural effusion blunting the right costophrenic angle"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="img-placeholder">
+              <span class="rid-tag">Slide 29b &bull; rID: 25595</span>
+              <span>Right Pleural Effusion</span>
+              <span class="file-hint">Slide 29 b.jpg</span>
+            </div>
+          </div>
+          <div class="radiograph-caption">
+            <div><strong style="color: var(--accent-amber);">Right Pleural Effusion</strong><br>35y M post chest
+              infection: blunted right costophrenic angle and loss of right hemidiaphragm contour. Frank Gaillard (rID:
+              25595)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 31: D - MENISCUS SIGN (Slide 30.png) -->
+    <section class="slide" data-step="D"
+      data-note="Case courtesy of Ian Bickle, Radiopaedia.org (rID: 50364): Moderate right pleural effusion with classic upward-tapering meniscus on an erect film.">
+      <div class="eyebrow">Step 6 &bull; D — Diaphragms: Fluid Level</div>
+      <h2>Pleural Effusion — The Meniscus Sign</h2>
+      <div class="split-left-text">
+        <div class="card">
+          <h3>Recognising Erect Pleural Fluid</h3>
+          <ul class="clean-list" style="margin-top: 12px;">
+            <li><strong>Meniscus sign:</strong> On an erect CXR, fluid tracks up the lateral chest wall, creating a
+              concave, upward-tapering border.</li>
+            <li><strong>Obliteration:</strong> Loss of the hemidiaphragm and costophrenic recess with homogeneous basal
+              opacity.</li>
+            <li><strong>Note on supine films:</strong> Fluid layers posteriorly instead of forming a meniscus, producing
+              diffuse haziness across the hemithorax.</li>
+          </ul>
+        </div>
+        <div class="radiograph-frame">
+          <div class="radiograph-viewport light-bg">
+            <img src="Slide 30.png" alt="Moderate right pleural effusion with zoomed view of classic lateral meniscus"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="img-placeholder">
+              <span class="rid-tag">Slide 30 &bull; rID: 50364</span>
+              <span>Right Pleural Effusion &amp; Meniscus Sign</span>
+              <span class="file-hint">Slide 30.png</span>
+            </div>
+          </div>
+          <div class="radiograph-caption">
+            <div><strong>Classic Erect Meniscus</strong> &bull; Moderate right pleural effusion. Ian Bickle (rID: 50364)
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 32: D - PNEUMOPERITONEUM (Slide 31.png) -->
+    <section class="slide" data-step="D"
+      data-note="65y M c/o lower chest and epigastric pain: free gas under both hemidiaphragms (pneumoperitoneum). Case courtesy of Sajoscha A. Sorrentino, Radiopaedia.org (rID: 14866).">
+      <div class="eyebrow">Step 6 &bull; D — Below the Diaphragm</div>
+      <h2>Pneumoperitoneum (Free Subdiaphragmatic Air)</h2>
+      <div class="split-balanced">
+        <div class="card highlight-rose">
+          <h3>Surgical Emergency Alert</h3>
+          <p style="color: var(--text-secondary); line-height: 1.55; margin-top: 6px;">
+            <strong>65-year-old male</strong> presenting with lower chest and epigastric pain. Erect CXR obtained.
+          </p>
+          <ul class="clean-list" style="margin-top: 12px;">
+            <li>Look immediately <strong>under the right hemidiaphragm</strong> (above the liver, where gas should never
+              sit—unlike the gastric bubble on the left).</li>
+            <li><strong>Requires erect film:</strong> Free intraperitoneal air rises to the highest point beneath the
+              diaphragmatic domes.</li>
+          </ul>
+          <button class="reveal-btn" onclick="toggleReveal(this)">Reveal Clinical Significance</button>
+          <div class="reveal-box">
+            <strong>Finding:</strong> Free gas under <strong>both hemidiaphragms</strong> (Rigler/subdiaphragmatic
+            crescent), indicating hollow viscus perforation unless recently post-laparotomy. Urgent surgical escalation
+            required (<em>Sajoscha A. Sorrentino, rID: 14866</em>).
+          </div>
+        </div>
+        <div class="radiograph-frame">
+          <div class="radiograph-viewport light-bg">
+            <img src="Slide 31.png" alt="Pneumoperitoneum showing crescent of free air under both hemidiaphragms"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="img-placeholder">
+              <span class="rid-tag">Slide 31 &bull; rID: 14866</span>
+              <span>Pneumoperitoneum — Free Subdiaphragmatic Air</span>
+              <span class="file-hint">Slide 31.png</span>
+            </div>
+          </div>
+          <div class="radiograph-caption">
+            <div><strong>Free Air Under Both Hemidiaphragms</strong> &bull; Sajoscha A. Sorrentino (rID: 14866)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 33: E - EVERYTHING ELSE (Slide 32a.jpg, Slide 32b.jpg, Slide 32c.jpg, Slide 32 d.jpg) -->
+    <section class="slide" data-step="E"
+      data-note="Check bones, soft tissues, foreign bodies, and devices: Bullet in RUL (rID: 59478), Biventricular pacemaker (rID: 6379), Left chest drain (rID: 45885), Flail chest 4 displaced rib fractures (rID: 37961).">
+      <div class="eyebrow">Step 7 &bull; E — Everything Else</div>
+      <h2>E — Everything Else: Bones, Devices &amp; Foreign Bodies</h2>
+      <div class="grid-4-row">
+        <div class="radiograph-frame">
+          <div class="radiograph-viewport">
+            <img src="Slide 32a.jpg" alt="Foreign body bullet in right upper lobe"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="img-placeholder">
+              <span class="rid-tag">Slide 32a &bull; rID: 59478</span>
+              <span>Foreign Body (Bullet)</span>
+              <span class="file-hint">Slide 32a.jpg</span>
+            </div>
+          </div>
+          <div class="radiograph-caption">
+            <div><strong>A &bull; Foreign Body</strong><br>Bullet in anterior RUL; no pneumothorax. H. Hamidi (rID:
+              59478)</div>
+          </div>
+        </div>
+
+        <div class="radiograph-frame">
+          <div class="radiograph-viewport">
+            <img src="Slide 32b.jpg" alt="Biventricular pacemaker and cardiomegaly"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="img-placeholder">
+              <span class="rid-tag">Slide 32b &bull; rID: 6379</span>
+              <span>Pacemaker</span>
+              <span class="file-hint">Slide 32b.jpg</span>
+            </div>
+          </div>
+          <div class="radiograph-caption">
+            <div><strong>B &bull; Pacemaker</strong><br>Biventricular device, sternotomy wires &amp; cardiomegaly. J.
+              Jones (rID: 6379)</div>
+          </div>
+        </div>
+
+        <div class="radiograph-frame">
+          <div class="radiograph-viewport">
+            <img src="Slide 32c.jpg" alt="Left chest drain in situ with surgical emphysema"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="img-placeholder">
+              <span class="rid-tag">Slide 32c &bull; rID: 45885</span>
+              <span>Left Chest Drain</span>
+              <span class="file-hint">Slide 32c.jpg</span>
+            </div>
+          </div>
+          <div class="radiograph-caption">
+            <div><strong>C &bull; Chest Drain</strong><br>Left intercostal drain &amp; surgical emphysema; check tip
+              &amp; side-holes. V. Babu (rID: 45885)</div>
+          </div>
+        </div>
+
+        <div class="radiograph-frame">
+          <div class="radiograph-viewport">
+            <img src="Slide 32 d.jpg" alt="Right flail chest with four consecutive displaced rib fractures"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="img-placeholder">
+              <span class="rid-tag">Slide 32d &bull; rID: 37961</span>
+              <span>Flail Chest (Rib Fractures)</span>
+              <span class="file-hint">Slide 32 d.jpg</span>
+            </div>
+          </div>
+          <div class="radiograph-caption">
+            <div><strong>D &bull; Rib Fractures</strong><br>4 consecutive displaced right rib fractures (flail segment).
+              I. Bickle (rID: 37961)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 34: E - MISPLACED TUBES & NEVER EVENTS (Slide 33 AA.png, Slide 33 b.png) -->
+    <section class="slide" data-step="E"
+      data-note="Left: ETT in right main bronchus causing left lung white-out with volume loss and leftward shift (rID: 15330). Right: NG tube down right main bronchus—NHS Never Event! (rID: 29298).">
+      <div class="eyebrow">Step 7 &bull; E — Tube &amp; Line Safety</div>
+      <h2>Critical Check: Misplaced Tubes &amp; Never Events</h2>
+      <div class="grid-2">
+        <div class="radiograph-frame" style="border-color: var(--accent-rose);">
+          <div class="radiograph-viewport">
+            <img src="Slide 33 AA.png"
+              alt="Endotracheal tube in right main bronchus causing left lung collapse and leftward mediastinal shift"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="img-placeholder">
+              <span class="rid-tag">Slide 33a &bull; rID: 15330</span>
+              <span>Right Main Bronchus Intubation</span>
+              <span class="file-hint">Slide 33 AA.png</span>
+            </div>
+          </div>
+          <div class="radiograph-caption">
+            <div><strong style="color: var(--accent-rose);">ETT in Right Main Bronchus</strong><br>Left lung white-out
+              from collapse: trachea/heart pulled <em>toward</em> the left with rib crowding (unlike effusion, which
+              pushes away). Frank Gaillard (rID: 15330)</div>
+          </div>
+        </div>
+
+        <div class="radiograph-frame" style="border-color: var(--accent-rose);">
+          <div class="radiograph-viewport">
+            <img src="Slide 33 b.png"
+              alt="Nasogastric tube misplaced into the right main bronchus (red dotted path vs green expected path)"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="img-placeholder">
+              <span class="rid-tag">Slide 33b &bull; rID: 29298</span>
+              <span>Misplaced NG Tube (Never Event)</span>
+              <span class="file-hint">Slide 33 b.png</span>
+            </div>
+          </div>
+          <div class="radiograph-caption">
+            <div><strong style="color: var(--accent-rose);">NG Tube in Right Main Bronchus</strong><br>Red path enters
+              right bronchus instead of bisecting carina to subdiaphragmatic stomach (green). Feeding = <strong>Never
+                Event</strong>! Henry Knipe (rID: 29298)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 35: INTERACTIVE CASE QUIZ -->
+    <section class="slide" data-step="quiz"
+      data-note="Quiz time! Encourage learners to apply PA(RIPE)-ABCDE systematically before clicking each answer.">
+      <div class="eyebrow">Application &amp; Consolidation</div>
+      <h2>Quiz Time — Rapid Clinical Check</h2>
+      <div class="quiz-grid">
+        <div class="quiz-card">
+          <div>
+            <div class="eyebrow" style="color: var(--accent-amber);">Question 1 &bull; RIPE</div>
+            <h3>Why does an AP film make the heart look larger?</h3>
+            <p style="color: var(--text-secondary); font-size: 0.96rem; line-height: 1.45;">
+              A patient has a CTR of 56% on a portable AP erect mobile film. Can you diagnose cardiomegaly?
+            </p>
+          </div>
+          <div>
+            <button class="reveal-btn" onclick="toggleReveal(this)">Show Answer</button>
+            <div class="reveal-box">
+              <strong>No.</strong> In AP projection the anterior heart sits further from the posterior detector plate,
+              so X-ray beam divergence magnifies the cardiac silhouette. CTR &lt;50% only applies to PA films.
+            </div>
+          </div>
+        </div>
+
+        <div class="quiz-card">
+          <div>
+            <div class="eyebrow" style="color: var(--accent-amber);">Question 2 &bull; White-Out</div>
+            <h3>Effusion vs. Lung Collapse</h3>
+            <p style="color: var(--text-secondary); font-size: 0.96rem; line-height: 1.45;">
+              You see complete opacification (“white-out”) of the left hemithorax. Which way do the trachea and heart
+              shift in each?
+            </p>
+          </div>
+          <div>
+            <button class="reveal-btn" onclick="toggleReveal(this)">Show Answer</button>
+            <div class="reveal-box">
+              <strong>Large pleural effusion</strong> <em>pushes</em> the mediastinum away (to the right). <strong>Total
+                lung collapse</strong> (e.g., right mainstem ETT) causes volume loss and <em>pulls</em> the mediastinum
+              toward the opaque side.
+            </div>
+          </div>
+        </div>
+
+        <div class="quiz-card">
+          <div>
+            <div class="eyebrow" style="color: var(--accent-amber);">Question 3 &bull; Silhouette Sign</div>
+            <h3>Localising Pneumonia</h3>
+            <p style="color: var(--text-secondary); font-size: 0.96rem; line-height: 1.45;">
+              Right-sided consolidation obscures the right heart border, while the right hemidiaphragm stays sharp.
+              Which lobe is affected?
+            </p>
+          </div>
+          <div>
+            <button class="reveal-btn" onclick="toggleReveal(this)">Show Answer</button>
+            <div class="reveal-box">
+              <strong>Right Middle Lobe (RML).</strong> The RML sits anteriorly adjacent to the right atrium/right heart
+              border; RLL consolidation obscures the hemidiaphragm instead.
+            </div>
+          </div>
+        </div>
+
+        <div class="quiz-card">
+          <div>
+            <div class="eyebrow" style="color: var(--accent-amber);">Question 4 &bull; Safety</div>
+            <h3>NG Tube 4-Point Check</h3>
+            <p style="color: var(--text-secondary); font-size: 0.96rem; line-height: 1.45;">
+              What path must an NG tube follow on CXR before it can be cleared for feeding?
+            </p>
+          </div>
+          <div>
+            <button class="reveal-btn" onclick="toggleReveal(this)">Show Answer</button>
+            <div class="reveal-box">
+              Remains in the <strong>midline</strong> down the oesophagus, <strong>bisects the carina</strong>, crosses
+              the diaphragm in the midline, and its tip lies <strong>&gt;10 cm below the gastro-oesophageal
+                junction</strong> in the stomach.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 36: SUMMARY & QUESTIONS -->
+    <section class="slide" data-step="quiz"
+      data-note="Recap learning objectives and invite comments, suggestions, or questions: s.buchanan@kingston.ac.uk.">
+      <div class="eyebrow">Finishing Up</div>
+      <h2>Summary &amp; Questions</h2>
+      <div class="grid-2" style="max-height: 460px;">
+        <div class="card highlight-teal">
+          <h3>Key Takeaways</h3>
+          <ul class="clean-list" style="margin-top: 10px;">
+            <li><strong>Justify every request:</strong> Apply IR(ME)R, ALARP, and your agreed scope of practice.</li>
+            <li><strong>Follow PA(RIPE)–ABCDE</strong> on every film, every time.</li>
+            <li><strong>Avoid search satisfaction:</strong> A second critical finding (bilateral pneumothorax, rib
+              fractures, misplaced line) often co-exists.</li>
+            <li><strong>Correlate clinically:</strong> A normal CXR does not exclude early pneumonia or pathology behind
+              the heart.</li>
+          </ul>
+        </div>
+        <div class="card highlight-blue">
+          <div class="eyebrow">Thank You</div>
+          <h3 style="font-size: 1.5rem; margin-bottom: 12px;">Questions &amp; Discussion</h3>
+          <p style="color: var(--text-secondary); line-height: 1.6; margin-bottom: 18px;">
+            Comments, suggestions, and clinical case questions are always welcome.
+          </p>
+          <p
+            style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--accent-blue); font-size: 1rem;">
+            s.buchanan@kingston.ac.uk
+          </p>
+          <p style="color: var(--text-muted); font-size: 0.88rem; margin-top: 16px;">
+            Kingston University London &bull; Medical Imaging Teaching
+          </p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Controls & Speaker Note Bar -->
+  <footer class="bottombar">
+    <div class="speaker-note-drawer" id="speakerNote" title="Speaker Note">
+      Speaker note
+    </div>
+    <div class="nav-buttons">
+      <button class="nav-btn" id="prevBtn" type="button">&larr; Prev</button>
+      <button class="nav-btn" id="nextBtn" type="button">Next &rarr;</button>
+    </div>
+  </footer>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const pills = Array.from(document.querySelectorAll('.step-pill'));
+    const counterEl = document.getElementById('slideCounter');
+    const noteEl = document.getElementById('speakerNote');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+
+    let currentIndex = 0;
+
+    function showSlide(index) {
+      if (index < 0 || index >= slides.length) return;
+      slides[currentIndex].classList.remove('active');
+      currentIndex = index;
+      const activeSlide = slides[currentIndex];
+      activeSlide.classList.add('active');
+
+      counterEl.textContent = `${currentIndex + 1} / ${slides.length}`;
+      const note = activeSlide.getAttribute('data-note') || '';
+      noteEl.textContent = note ? `Note: ${note}` : '';
+      noteEl.title = note;
+
+      const step = activeSlide.getAttribute('data-step');
+      pills.forEach(pill => {
+        pill.classList.toggle('active', pill.getAttribute('data-step') === step);
+      });
+
+      prevBtn.disabled = currentIndex === 0;
+      nextBtn.disabled = currentIndex === slides.length - 1;
+    }
+
+    function toggleReveal(btn) {
+      const box = btn.nextElementSibling;
+      if (!box) return;
+      const isVisible = box.classList.toggle('visible');
+      btn.textContent = isVisible ? 'Hide Answer' : (btn.dataset.originalLabel || 'Reveal Finding');
+      if (!btn.dataset.originalLabel) {
+        btn.dataset.originalLabel = isVisible ? 'Reveal Finding' : btn.textContent;
+      }
+    }
+
+    // Preserve original button text before first toggle
+    document.querySelectorAll('.reveal-btn').forEach(btn => {
+      btn.dataset.originalLabel = btn.textContent;
+    });
+
+    prevBtn.addEventListener('click', () => showSlide(currentIndex - 1));
+    nextBtn.addEventListener('click', () => showSlide(currentIndex + 1));
+
+    // Jump to first slide of a section when clicking a topbar pill
+    pills.forEach(pill => {
+      pill.addEventListener('click', () => {
+        const targetStep = pill.getAttribute('data-step');
+        const targetIndex = slides.findIndex(s => s.getAttribute('data-step') === targetStep);
+        if (targetIndex !== -1) showSlide(targetIndex);
+      });
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+        e.preventDefault();
+        showSlide(currentIndex + 1);
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        e.preventDefault();
+        showSlide(currentIndex - 1);
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        showSlide(0);
+      } else if (e.key === 'End') {
+        e.preventDefault();
+        showSlide(slides.length - 1);
+      }
+    });
+
+    showSlide(0);
+  </script>
+</body>
+
+</html>
