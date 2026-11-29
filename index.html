@@ -410,30 +410,103 @@
       background: rgba(45, 212, 191, 0.15);
     }
 
-    /* Dose Table */
-    table.dose-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 1.02rem;
+    /* Dose Comparison */
+    .dose-chart {
+      padding: 18px 22px;
+      gap: 8px;
     }
 
-    table.dose-table th {
-      text-align: left;
-      padding: 14px 16px;
-      background: var(--bg-elevated);
-      color: var(--accent-blue);
+    .dose-chart-header,
+    .dose-row {
+      display: grid;
+      grid-template-columns: minmax(180px, 1.1fr) minmax(250px, 1.8fr) minmax(230px, 1.5fr);
+      align-items: center;
+      column-gap: 20px;
+    }
+
+    .dose-chart-header {
+      color: var(--text-muted);
+      font-size: 0.78rem;
       font-weight: 700;
-      border-bottom: 1px solid var(--border-subtle);
+      padding: 0 12px 4px;
     }
 
-    table.dose-table td {
-      padding: 14px 16px;
-      border-bottom: 1px solid var(--border-subtle);
+    .dose-axis {
+      position: relative;
+      height: 22px;
+      color: var(--text-muted);
+      font-size: 0.72rem;
+    }
+
+    .dose-axis span {
+      position: absolute;
+      left: var(--tick);
+      transform: translateX(-50%);
+      white-space: nowrap;
+    }
+
+    .dose-axis span:first-child {
+      transform: none;
+    }
+
+    .dose-axis span:last-child {
+      transform: translateX(-100%);
+    }
+
+    .dose-row {
+      min-height: 62px;
+      padding: 10px 12px;
+      border: 1px solid transparent;
+      border-radius: 12px;
+    }
+
+    .dose-row--featured {
+      background: rgba(56, 189, 248, 0.08);
+      border-color: rgba(56, 189, 248, 0.2);
+    }
+
+    .dose-row-name,
+    .dose-row-context {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .dose-row-name strong,
+    .dose-row-context strong {
+      color: var(--text-primary);
+    }
+
+    .dose-row-name span {
+      color: var(--accent-blue);
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .dose-row-context {
       color: var(--text-secondary);
+      font-size: 0.86rem;
+      line-height: 1.35;
     }
 
-    table.dose-table tr:last-child td {
-      border-bottom: none;
+    .dose-track {
+      height: 13px;
+      overflow: hidden;
+      border-radius: 999px;
+      background-color: var(--bg-elevated);
+      background-image: linear-gradient(to right, var(--border-subtle) 1px, transparent 1px);
+      background-size: 16.6667% 100%;
+    }
+
+    .dose-track span {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--accent-blue);
+    }
+
+    .dose-row--featured .dose-track span {
+      background: var(--accent-teal);
     }
 
     /* ABCDE Grid */
@@ -718,22 +791,33 @@
       <div class="split-balanced">
         <div style="display: flex; flex-direction: column; gap: 18px; justify-content: center;">
           <div class="card">
-            <h3>Your Responsibilities as a Referrer</h3>
+            <h3>IR(ME)R: Legal Basis &amp; Referral Duties</h3>
             <ul class="clean-list" style="margin-top: 8px;">
-              <li>X-rays and CTs use <strong>ionising radiation</strong> regulated under <strong>IR(ME)R</strong>
-                legislation.</li>
-              <li><strong>Justification:</strong> Will the result actively change your clinical management?</li>
-              <li><strong>Appropriate clinical question:</strong> Provide clear clinical details; discuss complex cases
-                with Radiology.</li>
-              <li><strong>ALARP Principle:</strong> Keep exposure <em>As Low As Reasonably Practicable</em>.</li>
+              <li><strong>UK legal basis:</strong> IR(ME)R 2017 applies in England, Scotland, and Wales; IR(ME)R
+                (Northern Ireland) 2018 applies in Northern Ireland. Both have subsequent amendments, including 2024.</li>
+              <li>These regulations protect people from <strong>unnecessary or excessive exposure</strong> to ionising
+                radiation.</li>
+              <li><strong>Who may refer:</strong> A Referrer is a registered healthcare professional entitled by their
+                employer's procedures to refer for medical exposure.</li>
+              <li><strong>A referral is not a demand:</strong> Give the Practitioner a clear clinical question and
+                sufficient medical information. The Practitioner must justify and authorise the exposure under
+                Regulations 10–11.</li>
+              <li><strong>Justify and optimise:</strong> Request imaging when the expected clinical benefit warrants
+                exposure; keep doses <em>As Low As Reasonably Practicable (ALARP)</em>.</li>
             </ul>
+            <p style="font-size: 0.78rem; line-height: 1.5; margin: 10px 0 0;">
+              Sources:
+              <a href="https://www.gov.uk/government/publications/ionising-radiation-medical-exposure-regulations-2017-guidance/guidance-to-the-ionising-radiation-medical-exposure-regulations-2017" target="_blank" rel="noopener noreferrer">GOV.UK guidance</a> &bull;
+              <a href="https://www.legislation.gov.uk/uksi/2017/1322/contents" target="_blank" rel="noopener noreferrer">IR(ME)R 2017</a> &bull;
+              <a href="https://www.hra.nhs.uk/planning-and-improving-research/policies-standards-legislation/ionising-radiation/" target="_blank" rel="noopener noreferrer">HRA overview</a>
+            </p>
           </div>
           <div class="card highlight-teal">
-            <h3>Scope of Practice Checklist</h3>
+            <h3>Check Your Referrer Scope</h3>
             <ul class="clean-list" style="margin-top: 8px;">
-              <li>Limb X-ray referring rights do <strong>not</strong> automatically cover chest imaging.</li>
-              <li>Requires formal <strong>employer support</strong> and an agreed written scope listing CXRs as
-                appropriate studies.</li>
+              <li>Referrer entitlement is set by your employer's procedures and scope of practice.</li>
+              <li>Limb X-ray rights do <strong>not</strong> automatically cover chest imaging: ensure CXRs are
+                explicitly included in your agreed scope.</li>
             </ul>
           </div>
         </div>
@@ -762,43 +846,70 @@
       <p style="color: var(--text-secondary); margin-bottom: 18px;">Additional lifetime cancer risk modelled in a
         <strong>40-year-old female</strong> (<em>xrayrisk.com</em>):
       </p>
-      <div class="card" style="padding: 0; overflow: hidden;">
-        <table class="dose-table">
-          <thead>
-            <tr>
-              <th>Imaging Modality / Benchmark</th>
-              <th>Effective Dose</th>
-              <th>Equivalent Background / Travel</th>
-              <th>Additional Lifetime Cancer Risk</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><strong>1&times; Extremity X-Ray</strong></td>
-              <td>~0.0002 mSv</td>
-              <td>Negligible background exposure</td>
-              <td>1 in 10,000,000</td>
-            </tr>
-            <tr style="background: rgba(56, 189, 248, 0.08);">
-              <td><strong>1&times; Chest X-Ray (CXR)</strong></td>
-              <td><strong>~0.05 mSv</strong></td>
-              <td>~7-hour commercial airline flight (~0.04 mSv)</td>
-              <td><strong>1 in 200,000</strong></td>
-            </tr>
-            <tr>
-              <td><strong>CT Head</strong></td>
-              <td>~2 mSv</td>
-              <td>40&times; Chest X-Rays</td>
-              <td>1 in 5,000</td>
-            </tr>
-            <tr>
-              <td><strong>CT Pulmonary Angiogram (CTPA)</strong></td>
-              <td><strong>~15 mSv</strong></td>
-              <td><strong>300&times; Chest X-Rays</strong></td>
-              <td><strong>1 in 700</strong></td>
-            </tr>
-          </tbody>
-        </table>
+      <div class="card dose-chart" role="group" aria-label="Effective dose comparison on a logarithmic millisievert scale">
+        <div class="dose-chart-header">
+          <span>Procedure / dose</span>
+          <div>
+            <div>Effective dose (mSv; logarithmic scale)</div>
+            <div class="dose-axis" aria-hidden="true">
+              <span style="--tick: 0%;">0.0001</span>
+              <span style="--tick: 16.6667%;">0.001</span>
+              <span style="--tick: 33.3333%;">0.01</span>
+              <span style="--tick: 50%;">0.1</span>
+              <span style="--tick: 66.6667%;">1</span>
+              <span style="--tick: 83.3333%;">10</span>
+              <span style="--tick: 100%;">100</span>
+            </div>
+          </div>
+          <span>Equivalent / modelled risk</span>
+        </div>
+        <div class="dose-row">
+          <div class="dose-row-name">
+            <strong>Extremity X-ray</strong>
+            <span>~0.0002 mSv</span>
+          </div>
+          <div class="dose-track" aria-hidden="true"><span style="width: 5.02%;"></span></div>
+          <div class="dose-row-context">
+            <span>Negligible background exposure</span>
+            <strong>Risk: 1 in 10,000,000</strong>
+          </div>
+        </div>
+        <div class="dose-row dose-row--featured">
+          <div class="dose-row-name">
+            <strong>Chest X-ray (CXR)</strong>
+            <span>~0.05 mSv</span>
+          </div>
+          <div class="dose-track" aria-hidden="true"><span style="width: 44.98%;"></span></div>
+          <div class="dose-row-context">
+            <span>~7-hour flight (~0.04 mSv)</span>
+            <strong>Risk: 1 in 200,000</strong>
+          </div>
+        </div>
+        <div class="dose-row">
+          <div class="dose-row-name">
+            <strong>CT Head</strong>
+            <span>~2 mSv</span>
+          </div>
+          <div class="dose-track" aria-hidden="true"><span style="width: 71.68%;"></span></div>
+          <div class="dose-row-context">
+            <span>40&times; a chest X-ray</span>
+            <strong>Risk: 1 in 5,000</strong>
+          </div>
+        </div>
+        <div class="dose-row">
+          <div class="dose-row-name">
+            <strong>CT Pulmonary Angiogram (CTPA)</strong>
+            <span>~15 mSv</span>
+          </div>
+          <div class="dose-track" aria-hidden="true"><span style="width: 86.27%;"></span></div>
+          <div class="dose-row-context">
+            <span>300&times; a chest X-ray</span>
+            <strong>Risk: 1 in 700</strong>
+          </div>
+        </div>
+        <div style="color: var(--text-muted); font-size: 0.78rem; padding: 2px 12px 0;">
+          Each equal step on the scale represents a 10&times; increase in dose.
+        </div>
       </div>
     </section>
 
