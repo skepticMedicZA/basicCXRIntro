@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Chest X-Ray Interpretation — Kingston University London</title>
+  <title>Chest X-Ray Interpretation</title>
   <style>
     :root {
       --bg-primary: #0b111e;
@@ -31,20 +31,74 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
       background-color: var(--bg-primary);
       color: var(--text-primary);
-      overflow: hidden;
-      height: 100vh;
-      width: 100vw;
+      overflow-x: hidden;
+      min-height: 100vh;
+      min-height: 100dvh;
       display: flex;
       flex-direction: column;
     }
 
+    .skip-link {
+      position: absolute;
+      left: 12px;
+      top: 0;
+      transform: translateY(-120%);
+      z-index: 40;
+      background: var(--text-primary);
+      color: var(--bg-primary);
+      font-weight: 700;
+      padding: 10px 14px;
+      border-radius: 8px;
+      text-decoration: underline;
+    }
+
+    .skip-link:focus {
+      transform: none;
+      top: 12px;
+    }
+
+    .visually-hidden {
+      position: absolute !important;
+      width: 1px !important;
+      height: 1px !important;
+      padding: 0 !important;
+      margin: -1px !important;
+      overflow: hidden !important;
+      clip-path: inset(50%) !important;
+      white-space: nowrap !important;
+      border: 0 !important;
+    }
+
+    :focus {
+      outline: none;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--text-primary);
+      outline-offset: 3px;
+    }
+
+    a {
+      color: var(--accent-blue);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      overflow-wrap: anywhere;
+    }
+
+    a:hover {
+      color: var(--accent-teal);
+    }
+
     /* Top Wayfinding Bar */
     .topbar {
-      height: 52px;
-      padding: 0 32px;
+      min-height: 52px;
+      height: auto;
+      padding: 8px clamp(16px, 3vw, 32px);
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px 16px;
       border-bottom: 1px solid var(--border-subtle);
       background: rgba(11, 17, 30, 0.92);
       font-size: 0.85rem;
@@ -76,15 +130,18 @@
     }
 
     .step-pill {
-      padding: 4px 10px;
+      min-height: 32px;
+      min-width: 32px;
+      padding: 6px 12px;
       border-radius: 999px;
-      font-size: 0.75rem;
+      font-family: inherit;
+      font-size: 0.8rem;
       font-weight: 700;
       letter-spacing: 0.04em;
+      line-height: 1.2;
       background: var(--bg-card);
-      color: var(--text-muted);
+      color: var(--text-secondary);
       border: 1px solid var(--border-subtle);
-      transition: all 0.2s ease;
       cursor: pointer;
     }
 
@@ -108,27 +165,22 @@
 
     /* Slide Viewport */
     .deck-container {
-      flex: 1;
+      flex: 1 0 auto;
+      display: flex;
+      flex-direction: column;
       position: relative;
-      overflow: hidden;
-      min-height: 0;
     }
 
     .slide {
-      position: absolute;
-      inset: 0;
-      padding: 28px 52px 32px 52px;
+      padding: 28px clamp(16px, 4vw, 52px) 36px;
       display: none;
       flex-direction: column;
       justify-content: center;
-      opacity: 0;
-      transition: opacity 0.22s ease;
-      overflow: hidden;
     }
 
     .slide.active {
       display: flex;
-      opacity: 1;
+      flex: 1 0 auto;
     }
 
     /* Typography */
@@ -143,7 +195,7 @@
     }
 
     h1 {
-      font-size: 3.4rem;
+      font-size: clamp(1.8rem, 4vw + 1rem, 3.4rem);
       font-weight: 800;
       line-height: 1.1;
       letter-spacing: -0.025em;
@@ -151,9 +203,9 @@
     }
 
     h2 {
-      font-size: 2.05rem;
+      font-size: clamp(1.35rem, 1.5vw + 0.9rem, 2.05rem);
       font-weight: 750;
-      line-height: 1.18;
+      line-height: 1.2;
       letter-spacing: -0.02em;
       margin-bottom: 18px;
       flex-shrink: 0;
@@ -176,52 +228,47 @@
     /* Layouts */
     .grid-2 {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       gap: 24px;
       align-items: stretch;
-      flex: 1;
+      flex: 1 1 auto;
       min-height: 0;
-      max-height: 620px;
     }
 
     .grid-3 {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 20px;
       align-items: stretch;
-      flex: 1;
+      flex: 1 1 auto;
       min-height: 0;
-      max-height: 600px;
     }
 
     .grid-4-row {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 16px;
       align-items: stretch;
-      flex: 1;
+      flex: 1 1 auto;
       min-height: 0;
-      max-height: 580px;
     }
 
     .split-left-text {
       display: grid;
-      grid-template-columns: 0.92fr 1.28fr;
+      grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.28fr);
       gap: 28px;
       align-items: stretch;
-      flex: 1;
+      flex: 1 1 auto;
       min-height: 0;
-      max-height: 610px;
     }
 
     .split-balanced {
       display: grid;
-      grid-template-columns: 1fr 1.15fr;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
       gap: 28px;
       align-items: stretch;
-      flex: 1;
+      flex: 1 1 auto;
       min-height: 0;
-      max-height: 600px;
     }
 
     /* Cards & Lists */
@@ -290,10 +337,9 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      height: 100%;
-      min-height: 220px;
+      height: auto;
+      min-height: 0;
       position: relative;
-      overflow: hidden;
     }
 
     .radiograph-viewport {
@@ -315,7 +361,7 @@
 
     .radiograph-viewport img {
       max-width: 100%;
-      max-height: 100%;
+      max-height: 70vh;
       width: auto;
       height: auto;
       object-fit: contain;
@@ -362,11 +408,13 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
       font-size: 0.82rem;
       color: var(--text-muted);
       gap: 12px;
       flex-shrink: 0;
       line-height: 1.4;
+      overflow-wrap: anywhere;
     }
 
     .radiograph-caption strong {
@@ -381,15 +429,18 @@
       border-radius: 12px;
       background: rgba(45, 212, 191, 0.08);
       border: 1px solid rgba(45, 212, 191, 0.35);
-      display: none;
       font-size: 0.96rem;
       line-height: 1.5;
       color: var(--text-secondary);
     }
 
-    .reveal-box.visible {
-      display: block;
-      animation: fadeIn 0.25s ease;
+    .reveal-box[hidden] {
+      display: none !important;
+    }
+
+    .reveal-box:focus {
+      outline: 3px solid var(--text-primary);
+      outline-offset: 3px;
     }
 
     .reveal-btn {
@@ -398,12 +449,13 @@
       background: var(--bg-elevated);
       color: var(--accent-teal);
       border: 1px solid rgba(45, 212, 191, 0.45);
-      padding: 9px 16px;
+      min-height: 44px;
+      padding: 10px 16px;
       border-radius: 10px;
+      font-family: inherit;
       font-size: 0.9rem;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.15s ease;
     }
 
     .reveal-btn:hover {
@@ -512,7 +564,7 @@
     /* ABCDE Grid */
     .abcde-grid {
       display: grid;
-      grid-template-columns: repeat(7, 1fr);
+      grid-template-columns: repeat(7, minmax(0, 1fr));
       gap: 12px;
       margin-top: 12px;
     }
@@ -537,11 +589,10 @@
     /* Quiz Grid */
     .quiz-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       gap: 18px;
-      flex: 1;
+      flex: 1 1 auto;
       min-height: 0;
-      max-height: 600px;
     }
 
     .quiz-card {
@@ -556,18 +607,26 @@
 
     /* Footer Controls */
     .bottombar {
-      height: 54px;
-      padding: 0 32px;
+      min-height: 54px;
+      height: auto;
+      padding: 8px clamp(16px, 3vw, 32px);
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
       border-top: 1px solid var(--border-subtle);
       background: rgba(11, 17, 30, 0.95);
       font-size: 0.85rem;
       color: var(--text-muted);
       z-index: 20;
       flex-shrink: 0;
-      gap: 16px;
+      gap: 12px 16px;
+    }
+
+    .nav-hint {
+      flex: 1 1 220px;
+      margin: 0;
+      line-height: 1.4;
     }
 
     .nav-buttons {
@@ -580,9 +639,13 @@
       background: var(--bg-card);
       color: var(--text-primary);
       border: 1px solid var(--border-subtle);
-      padding: 6px 14px;
+      min-height: 44px;
+      min-width: 44px;
+      padding: 10px 16px;
       border-radius: 8px;
       cursor: pointer;
+      font-family: inherit;
+      font-size: 0.95rem;
       font-weight: 600;
     }
 
@@ -591,17 +654,93 @@
     }
 
     .nav-btn:disabled {
-      opacity: 0.4;
+      opacity: 0.45;
       cursor: default;
     }
 
-    .speaker-note-drawer {
-      flex: 1;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      color: var(--text-muted);
-      font-style: italic;
+    .findings-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .findings-grid div {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 14px 14px 16px;
+    }
+
+    .findings-grid dt {
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .findings-grid dd {
+      margin: 0;
+      color: var(--text-secondary);
+      font-size: 0.92rem;
+      line-height: 1.4;
+    }
+
+    @media (max-width: 1100px) {
+      .abcde-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+
+      .findings-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 800px) {
+      .grid-2,
+      .grid-3,
+      .split-left-text,
+      .split-balanced,
+      .quiz-grid,
+      .sign-stage,
+      .dose-chart-header,
+      .dose-row {
+        grid-template-columns: 1fr;
+      }
+
+      .grid-4-row,
+      .abcde-grid,
+      .findings-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .dose-axis {
+        display: none;
+      }
+
+      .topbar,
+      .bottombar {
+        align-items: stretch;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .grid-4-row,
+      .abcde-grid,
+      .findings-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .slide {
+        justify-content: flex-start;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+      }
     }
 
     @keyframes fadeIn {
@@ -619,36 +758,37 @@
 </head>
 
 <body>
+  <a class="skip-link" href="#deck">Skip to slide</a>
+  <div id="slideAnnouncer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
 
   <!-- Top Wayfinding Header -->
   <header class="topbar">
     <div class="brand">
-      <span class="brand-dot"></span>
-      <span>Kingston University London &bull; Medical Imaging Teaching</span>
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span>Chest X-Ray Interpretation</span>
     </div>
-    <div class="abcde-pill-bar" id="pillBar">
-      <span class="step-pill" data-step="intro">Intro</span>
-      <span class="step-pill" data-step="signs">Signs</span>
-      <span class="step-pill" data-step="P">P &bull; Patient</span>
-      <span class="step-pill" data-step="RIPE">RIPE &bull; Adequacy</span>
-      <span class="step-pill" data-step="A">A &bull; Airways</span>
-      <span class="step-pill" data-step="B">B &bull; Breathing</span>
-      <span class="step-pill" data-step="C">C &bull; Cardiac</span>
-      <span class="step-pill" data-step="D">D &bull; Diaphragms</span>
-      <span class="step-pill" data-step="E">E &bull; Everything Else</span>
-      <span class="step-pill" data-step="quiz">Quiz</span>
-    </div>
-    <div class="slide-counter" id="slideCounter">1 / 36</div>
+    <nav class="abcde-pill-bar" id="pillBar" aria-label="Sections">
+      <button type="button" class="step-pill" data-step="intro">Intro</button>
+      <button type="button" class="step-pill" data-step="signs">Signs</button>
+      <button type="button" class="step-pill" data-step="P">P &bull; Patient</button>
+      <button type="button" class="step-pill" data-step="RIPE">RIPE &bull; Adequacy</button>
+      <button type="button" class="step-pill" data-step="A">A &bull; Airways</button>
+      <button type="button" class="step-pill" data-step="B">B &bull; Breathing</button>
+      <button type="button" class="step-pill" data-step="C">C &bull; Cardiac</button>
+      <button type="button" class="step-pill" data-step="D">D &bull; Diaphragms</button>
+      <button type="button" class="step-pill" data-step="E">E &bull; Everything Else</button>
+      <button type="button" class="step-pill" data-step="quiz">Quiz</button>
+    </nav>
+    <p class="slide-counter" id="slideCounter">Slide 1 of 37</p>
   </header>
 
   <!-- Main Slide Deck -->
-  <main class="deck-container" id="deck">
+  <main class="deck-container" id="deck" tabindex="-1">
 
     <!-- SLIDE 1: TITLE -->
-    <section class="slide active" data-step="intro"
-      data-note="Welcome session. Originally authored by Adrian Robinson BMedSci PA-R MSc; updated by Sean Buchanan.">
+    <section class="slide active" data-step="intro">
       <div class="eyebrow">Clinical Diagnostics &amp; Acute Care</div>
-      <h1>Chest X-Ray<br>Interpretation</h1>
+      <h1>Chest X-Ray <br>Interpretation</h1>
       <p class="lead" style="margin-bottom: 32px;">A systematic PA(RIPE)–ABCDE approach to evaluating technical
         adequacy, normal thoracic anatomy, and critical acute pathology.</p>
       <div class="card highlight-blue" style="max-width: 580px;">
@@ -656,15 +796,15 @@
         <p style="color: var(--text-secondary); margin-top: 4px;">Senior Lecturer | Advanced Critical Care Practitioner
         </p>
         <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 8px;">Originally by Adrian Robinson BMedSci
-          PA-R MSc &bull; Kingston University London</p>
+          PA-R MSc</p>
       </div>
     </section>
 
     <!-- SLIDE 2: OBJECTIVES -->
-    <section class="slide" data-step="intro" data-note="Outline the four core goals of the teaching session.">
+    <section class="slide" data-step="intro">
       <div class="eyebrow">Session Roadmap</div>
       <h2>Learning Objectives</h2>
-      <div class="grid-2" style="max-height: 440px;">
+      <div class="grid-2">
         <div class="card highlight-teal">
           <div class="eyebrow" style="color: var(--accent-teal);">01 &bull; Governance</div>
           <h3>Legal Basis for Requesting</h3>
@@ -693,11 +833,10 @@
     </section>
 
     <!-- SLIDE 3: CLINICAL VALUE OF CXR -->
-    <section class="slide" data-step="intro"
-      data-note="Discuss the role of CXR in respiratory complaints and the ongoing debate around routine CXR in community-acquired pneumonia (Wooten & Feldman, 2014).">
+    <section class="slide" data-step="intro">
       <div class="eyebrow">Clinical Context</div>
       <h2>Role of the Chest Radiograph (CXR)</h2>
-      <div class="grid-2" style="max-height: 480px;">
+      <div class="grid-2">
         <div class="card">
           <h3>Why We Request CXRs</h3>
           <ul class="clean-list" style="margin-top: 10px;">
@@ -721,8 +860,7 @@
     </section>
 
     <!-- SLIDE 4: DIAGNOSTIC LIMITATIONS & BLIND SPOTS (slide 3a.png, slide 3b.png) -->
-    <section class="slide" data-step="intro"
-      data-note="Remember how easy it is to hide a consolidation behind the heart shadow on a frontal view—a lateral film or CT reveals it. In an 80-year-old, diagnostic benefit today heavily outweighs a theoretical 20-year radiation risk.">
+    <section class="slide" data-step="intro">
       <div class="eyebrow">Diagnostic Limitations</div>
       <h2>When CXRs Miss Pneumonia</h2>
       <div class="split-balanced">
@@ -784,8 +922,7 @@
     </section>
 
     <!-- SLIDE 5: IONISING RADIATION & IR(ME)R (Slide 4.gif) -->
-    <section class="slide" data-step="intro"
-      data-note="You may already be an IR(ME)R referrer for extremities—check your employer scope of practice and ensure CXRs are explicitly listed on your agreed schedule.">
+    <section class="slide" data-step="intro">
       <div class="eyebrow">Legal &amp; Professional Governance</div>
       <h2>Ionising Radiation &amp; IR(ME)R</h2>
       <div class="split-balanced">
@@ -807,9 +944,9 @@
             </ul>
             <p style="font-size: 0.78rem; line-height: 1.5; margin: 10px 0 0;">
               Sources:
-              <a href="https://www.gov.uk/government/publications/ionising-radiation-medical-exposure-regulations-2017-guidance/guidance-to-the-ionising-radiation-medical-exposure-regulations-2017" target="_blank" rel="noopener noreferrer">GOV.UK guidance</a> &bull;
-              <a href="https://www.legislation.gov.uk/uksi/2017/1322/contents" target="_blank" rel="noopener noreferrer">IR(ME)R 2017</a> &bull;
-              <a href="https://www.hra.nhs.uk/planning-and-improving-research/policies-standards-legislation/ionising-radiation/" target="_blank" rel="noopener noreferrer">HRA overview</a>
+              <a href="https://www.gov.uk/government/publications/ionising-radiation-medical-exposure-regulations-2017-guidance/guidance-to-the-ionising-radiation-medical-exposure-regulations-2017" target="_blank" rel="noopener noreferrer">GOV.UK guidance<span aria-hidden="true"> ↗</span><span class="visually-hidden"> (opens in a new tab)</span></a> &bull;
+              <a href="https://www.legislation.gov.uk/uksi/2017/1322/contents" target="_blank" rel="noopener noreferrer">IR(ME)R 2017<span aria-hidden="true"> ↗</span><span class="visually-hidden"> (opens in a new tab)</span></a> &bull;
+              <a href="https://www.hra.nhs.uk/planning-and-improving-research/policies-standards-legislation/ionising-radiation/" target="_blank" rel="noopener noreferrer">HRA overview<span aria-hidden="true"> ↗</span><span class="visually-hidden"> (opens in a new tab)</span></a>
             </p>
           </div>
           <div class="card highlight-teal">
@@ -840,7 +977,7 @@
     </section>
 
     <!-- SLIDE 6: RADIATION DOSE BENCHMARKS -->
-    <section class="slide" data-step="intro" data-note="Data from xrayrisk.com modelled for a 40-year-old female.">
+    <section class="slide" data-step="intro">
       <div class="eyebrow">Risk Communication</div>
       <h2>Effective Radiation Dose &amp; Cancer Risk</h2>
       <p style="color: var(--text-secondary); margin-bottom: 18px;">Additional lifetime cancer risk modelled in a
@@ -914,8 +1051,7 @@
     </section>
 
     <!-- SLIDE 7: PA(RIPE)-ABCDE FRAMEWORK -->
-    <section class="slide" data-step="intro"
-      data-note="Don't forget to keep looking! Two things may co-exist—avoid 'search satisfaction' in radiology.">
+    <section class="slide" data-step="intro">
       <div class="eyebrow">Systematic Approach</div>
       <h2>Interpreting CXRs: PA(RIPE)–ABCDE</h2>
       <div class="abcde-grid">
@@ -970,37 +1106,84 @@
     </section>
 
     <!-- SLIDE 8: RADIOGRAPHIC SIGNS OVERVIEW (slide 6.png) -->
-    <section class="slide" data-step="intro"
-      data-note="Quick visual lexicon of key chest radiograph signs before walking step-by-step through PA(RIPE)–ABCDE.">
+    <section class="slide" data-step="intro">
       <div class="eyebrow">Radiographic Lexicon</div>
       <h2>Key Chest Radiograph Signs</h2>
-      <div class="radiograph-frame">
-        <div class="radiograph-viewport light-bg">
-          <img src="slide 6.png" alt="Chest Radiograph Findings diagram"
-            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-          <div class="img-placeholder">
-            <span class="rid-tag">Slide 6</span>
-            <span>Chest Radiograph Findings Overview</span>
-            <span class="file-hint">slide 6.png</span>
-          </div>
+      <dl class="findings-grid">
+        <div>
+          <dt>Opacification</dt>
+          <dd>Areas of increased density, indicating fluid or a tumour.</dd>
         </div>
-        <div class="radiograph-caption">
-          <div><strong>Core Descriptive Terms</strong> &bull; Opacification, consolidation, air bronchogram, silhouette
-            sign, interstitial pattern, effusion, pneumothorax, atelectasis, and blunted costophrenic angle.</div>
+        <div>
+          <dt>Consolidation</dt>
+          <dd>Alveoli filled with fluid, often seen in pneumonia.</dd>
         </div>
-      </div>
+        <div>
+          <dt>Air bronchogram</dt>
+          <dd>Visible air-filled bronchi against opaque lung tissue.</dd>
+        </div>
+        <div>
+          <dt>Silhouette sign</dt>
+          <dd>Loss of a border between structures of similar density.</dd>
+        </div>
+        <div>
+          <dt>Interstitial pattern</dt>
+          <dd>Fine lines indicating fibrosis or inflammation.</dd>
+        </div>
+        <div>
+          <dt>Ground-glass opacity</dt>
+          <dd>A hazy area from partial filling of the air spaces.</dd>
+        </div>
+        <div>
+          <dt>Pleural effusion</dt>
+          <dd>Fluid accumulation in the pleural space.</dd>
+        </div>
+        <div>
+          <dt>Pneumothorax</dt>
+          <dd>Air in the pleural space, seen as increased lucency.</dd>
+        </div>
+        <div>
+          <dt>Nodule or mass</dt>
+          <dd>A discrete opacity. Under 3 cm is a nodule; 3 cm or larger is a mass.</dd>
+        </div>
+        <div>
+          <dt>Atelectasis</dt>
+          <dd>Collapse or incomplete expansion of lung tissue.</dd>
+        </div>
+        <div>
+          <dt>Hyperinflation</dt>
+          <dd>Increased lung volume with flattened diaphragms.</dd>
+        </div>
+        <div>
+          <dt>Calcification</dt>
+          <dd>Dense opacities, often from a chronic process.</dd>
+        </div>
+        <div>
+          <dt>Cavitation</dt>
+          <dd>A lucent area within consolidation or a mass.</dd>
+        </div>
+        <div>
+          <dt>Reticular pattern</dt>
+          <dd>Network-like densities indicating fibrosis.</dd>
+        </div>
+        <div>
+          <dt>Hilar enlargement</dt>
+          <dd>Increased size of one or both hila.</dd>
+        </div>
+        <div>
+          <dt>Blunting of the costophrenic angle</dt>
+          <dd>Loss of the sharp angle, usually from pleural effusion.</dd>
+        </div>
+      </dl>
     </section>
 
     <!-- NEW SLIDE: INTERACTIVE RADIOLOGICAL SIGNS CAROUSEL (16 SIGNS) -->
-    <section class="slide" data-step="signs" id="signsCarouselSlide"
-      data-note="Interactive reference glossary of 16 core chest radiograph signs with Radiopaedia examples.">
+    <section class="slide" data-step="signs" id="signsCarouselSlide">
 
       <style>
         .signs-wrapper {
           display: flex;
           flex-direction: column;
-          height: 100%;
-          max-height: 620px;
           gap: 14px;
         }
 
@@ -1013,14 +1196,16 @@
 
         .sign-tab {
           background: var(--bg-card);
-          color: var(--text-muted);
+          color: var(--text-secondary);
           border: 1px solid var(--border-subtle);
           border-radius: 8px;
-          padding: 5px 10px;
-          font-size: 0.78rem;
+          min-height: 32px;
+          padding: 6px 10px;
+          font-family: inherit;
+          font-size: 0.8rem;
           font-weight: 600;
+          line-height: 1.2;
           cursor: pointer;
-          transition: all 0.15s ease;
         }
 
         .sign-tab:hover {
@@ -1036,12 +1221,10 @@
 
         /* Carousel Stage */
         .sign-stage {
-          flex: 1;
           display: grid;
-          grid-template-columns: 1fr 1.25fr;
+          grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
           gap: 28px;
           align-items: stretch;
-          min-height: 0;
         }
 
         .sign-info-card {
@@ -1057,10 +1240,7 @@
         }
 
         .sign-info-body {
-          flex: 1;
           min-height: 0;
-          overflow-y: auto;
-          padding-right: 4px;
         }
 
         .sign-index-badge {
@@ -1075,8 +1255,8 @@
           margin-bottom: 8px;
         }
 
-        .sign-title {
-          font-size: 1.65rem;
+        h3.sign-title {
+          font-size: clamp(1.25rem, 2vw, 1.65rem);
           font-weight: 800;
           color: var(--text-primary);
           margin-bottom: 8px;
@@ -1123,21 +1303,25 @@
           flex-wrap: wrap;
           gap: 8px;
           margin-top: 6px;
+          min-width: 0;
         }
 
         .sign-ref-link {
           display: inline-flex;
           align-items: center;
+          flex-wrap: wrap;
           gap: 5px;
-          font-size: 0.78rem;
+          max-width: 100%;
+          min-height: 32px;
+          font-size: 0.85rem;
           font-weight: 600;
           color: var(--accent-blue);
           background: rgba(56, 189, 248, 0.1);
           border: 1px solid rgba(56, 189, 248, 0.28);
-          padding: 4px 10px;
+          padding: 8px 12px;
           border-radius: 7px;
-          text-decoration: none;
-          transition: all 0.15s ease;
+          text-decoration: underline;
+          text-underline-offset: 2px;
         }
 
         .sign-ref-link:hover {
@@ -1150,19 +1334,28 @@
           display: flex;
           align-items: center;
           justify-content: space-between;
+          flex-wrap: wrap;
+          gap: 8px 12px;
           padding-top: 12px;
           border-top: 1px solid var(--border-subtle);
           margin-top: 12px;
-          flex-shrink: 0;
+        }
+
+        .sign-key-hint {
+          margin: 0;
+          font-size: 0.85rem;
+          color: var(--text-secondary);
         }
 
         .carousel-btn {
           background: var(--bg-elevated);
           color: var(--text-primary);
           border: 1px solid var(--border-subtle);
-          padding: 8px 16px;
+          min-height: 44px;
+          padding: 10px 16px;
           border-radius: 9px;
-          font-size: 0.88rem;
+          font-family: inherit;
+          font-size: 0.9rem;
           font-weight: 600;
           cursor: pointer;
         }
@@ -1181,6 +1374,12 @@
         #signsCarouselSlide .radiograph-caption a:hover {
           color: var(--accent-teal);
         }
+
+        @media (max-width: 800px) {
+          .sign-stage {
+            grid-template-columns: minmax(0, 1fr);
+          }
+        }
       </style>
 
       <div class="eyebrow">Radiographic Lexicon &bull; Interactive Reference</div>
@@ -1188,23 +1387,24 @@
 
       <div class="signs-wrapper">
         <!-- Quick-Jump Pills for all 16 Signs -->
-        <div class="signs-pill-strip" id="signTabs"></div>
+        <div id="signAnnouncer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+        <div class="signs-pill-strip" id="signTabs" role="tablist" aria-label="Radiological signs"></div>
 
         <!-- Active Sign Content + Radiopaedia Image -->
         <div class="sign-stage">
           <div class="sign-info-card">
-            <div class="sign-info-body">
-              <span class="sign-index-badge" id="signCounter">Sign 1 of 16</span>
-              <div class="sign-title" id="signTitle">Opacification</div>
+            <div class="sign-info-body" id="signPanel" role="tabpanel" aria-labelledby="sign-tab-0">
+              <p class="sign-index-badge" id="signCounter">Sign 1 of 16</p>
+              <h3 class="sign-title" id="signTitle">Opacification</h3>
               <p class="sign-desc" id="signDesc"></p>
               <ul class="sign-details" id="signDetails"></ul>
               <div class="sign-ref-links" id="signRefLinks"></div>
             </div>
 
             <div class="sign-carousel-controls">
-              <button class="carousel-btn" type="button" onclick="stepSign(-1)">&larr; Previous Sign ([)</button>
-              <span style="font-size: 0.8rem; color: var(--text-muted);">Use [ or ] keys to cycle</span>
-              <button class="carousel-btn" type="button" onclick="stepSign(1)">Next Sign (]) &rarr;</button>
+              <button class="carousel-btn" type="button" onclick="stepSign(-1)">Previous sign</button>
+              <p class="sign-key-hint">On this slide, press [ or ] to change sign.</p>
+              <button class="carousel-btn" type="button" onclick="stepSign(1)">Next sign</button>
             </div>
           </div>
 
@@ -1487,14 +1687,47 @@
 
         let activeSignIndex = 0;
 
+        function externalLink(url, label, className) {
+          const classAttr = className ? ` class="${className}"` : '';
+          return `<a${classAttr} href="${url}" target="_blank" rel="noopener noreferrer">${label}<span class="visually-hidden"> (opens in a new tab)</span></a>`;
+        }
+
         function renderSignTabs() {
           const strip = document.getElementById('signTabs');
           strip.innerHTML = radiologicalSigns.map((item, idx) =>
-            `<button class="sign-tab ${idx === activeSignIndex ? 'active' : ''}" type="button" onclick="selectSign(${idx})">${idx + 1}. ${item.title}</button>`
+            `<button class="sign-tab" id="sign-tab-${idx}" role="tab" type="button" aria-selected="false" aria-controls="signPanel" tabindex="-1">${idx + 1}. ${item.title}</button>`
           ).join('');
+          strip.querySelectorAll('[role="tab"]').forEach((tab, idx) => {
+            tab.addEventListener('click', () => selectSign(idx));
+          });
+          strip.addEventListener('keydown', (e) => {
+            const tabs = Array.from(strip.querySelectorAll('[role="tab"]'));
+            const current = tabs.indexOf(document.activeElement);
+            if (current === -1) return;
+            let next = null;
+            if (e.key === 'ArrowRight') next = (current + 1) % tabs.length;
+            else if (e.key === 'ArrowLeft') next = (current - 1 + tabs.length) % tabs.length;
+            else if (e.key === 'Home') next = 0;
+            else if (e.key === 'End') next = tabs.length - 1;
+            else return;
+            e.preventDefault();
+            e.stopPropagation();
+            selectSign(next);
+            tabs[next].focus();
+          });
         }
 
-        function selectSign(index) {
+        function updateSignTabState() {
+          document.querySelectorAll('#signTabs [role="tab"]').forEach((tab, idx) => {
+            const selected = idx === activeSignIndex;
+            tab.classList.toggle('active', selected);
+            tab.setAttribute('aria-selected', selected ? 'true' : 'false');
+            tab.tabIndex = selected ? 0 : -1;
+          });
+          document.getElementById('signPanel').setAttribute('aria-labelledby', `sign-tab-${activeSignIndex}`);
+        }
+
+        function selectSign(index, announce) {
           if (index < 0) index = radiologicalSigns.length - 1;
           if (index >= radiologicalSigns.length) index = 0;
           activeSignIndex = index;
@@ -1505,7 +1738,7 @@
           document.getElementById('signDesc').innerHTML = s.description;
           document.getElementById('signDetails').innerHTML = (s.features || []).map(f => `<li>${f}</li>`).join('');
           document.getElementById('signRefLinks').innerHTML = (s.articles || [])
-            .map(a => `<a class="sign-ref-link" href="${a.url}" target="_blank" rel="noopener noreferrer">${a.label} &nearr;</a>`)
+            .map(a => externalLink(a.url, `${a.label} <span aria-hidden="true">↗</span>`, 'sign-ref-link'))
             .join('');
           document.getElementById('signRidTag').textContent = s.rid;
           document.getElementById('signPlaceholderLabel').textContent = s.title;
@@ -1514,7 +1747,7 @@
           const citationEl = document.getElementById('signCitation');
           if (s.url) {
             const shortUrl = s.url.replace(/^https?:\/\//, '');
-            citationEl.innerHTML = `${s.citation} &bull; <a href="${s.url}" target="_blank" rel="noopener noreferrer">${shortUrl}</a>`;
+            citationEl.innerHTML = `${s.citation} &bull; ${externalLink(s.url, shortUrl)}`;
           } else {
             citationEl.textContent = s.citation;
           }
@@ -1524,15 +1757,19 @@
           if (img.getAttribute('src') !== s.file) {
             placeholder.style.display = 'none';
             img.style.display = 'block';
-            img.alt = s.title;
+            img.alt = `${s.title} example radiograph`;
             img.src = s.file;
           }
 
-          renderSignTabs();
+          updateSignTabState();
+          if (announce) {
+            document.getElementById('signAnnouncer').textContent =
+              `${s.title}. Sign ${activeSignIndex + 1} of ${radiologicalSigns.length}.`;
+          }
         }
 
         function stepSign(delta) {
-          selectSign(activeSignIndex + delta);
+          selectSign(activeSignIndex + delta, true);
         }
 
         document.addEventListener('keydown', (e) => {
@@ -1547,13 +1784,13 @@
           }
         });
 
+        renderSignTabs();
         selectSign(0);
       </script>
     </section>
 
     <!-- SLIDE 9: P - PATIENT (slide 7.jpg) -->
-    <section class="slide" data-step="P"
-      data-note="Left/Right comparison principle: verify Patient ID, Name (Norma Lexray), DOB, acquisition date/time, and compare with prior films. Case courtesy of Andrew Dixon, Radiopaedia.org (rID: 31551 / 31541).">
+    <section class="slide" data-step="P">
       <div class="eyebrow">Step 1 &bull; Patient &amp; Context</div>
       <h2>P — Patient Identification &amp; Prior Comparison</h2>
       <div class="split-left-text">
@@ -1597,8 +1834,7 @@
     </section>
 
     <!-- SLIDE 10: R - ROTATION (Slide 8 a.jpg, Slide 8 b.jpg) -->
-    <section class="slide" data-step="RIPE"
-      data-note="Check symmetry of the medial ends of the clavicles relative to the thoracic spinous processes. Cases courtesy of Andrew Dixon, Radiopaedia.org (rID: 31551 / 31541).">
+    <section class="slide" data-step="RIPE">
       <div class="eyebrow">Step 2 &bull; Technical Adequacy (RIPE)</div>
       <h2>R — Rotation</h2>
       <div class="split-left-text">
@@ -1643,8 +1879,7 @@
     </section>
 
     <!-- SLIDE 11: I - INSPIRATION (Slide 9 a.jpg, slide 9 b.jpg, slide 9 c.jpg) -->
-    <section class="slide" data-step="RIPE"
-      data-note="Count posterior ribs above the diaphragm: normal is 10-11 posterior ribs. Poor inspiration crowds basal markings and makes the heart look enlarged. Hyperexpansion flattens diaphragms.">
+    <section class="slide" data-step="RIPE">
       <div class="eyebrow">Step 2 &bull; Technical Adequacy (RIPE)</div>
       <h2>I — Inspiration</h2>
       <div class="grid-3">
@@ -1699,8 +1934,7 @@
     </section>
 
     <!-- SLIDE 12: P - PROJECTION PA vs AP (slide 10 a.jpg, slide 10 b.jpg) -->
-    <section class="slide" data-step="RIPE"
-      data-note="Always check the projection label. Left: PA film (rID: 18394). Right: AP erect mobile film (rID: 41941) performed on acutely unwell patients.">
+    <section class="slide" data-step="RIPE">
       <div class="eyebrow">Step 2 &bull; Technical Adequacy (RIPE)</div>
       <h2>P — Projection (PA vs. AP)</h2>
       <div class="grid-2">
@@ -1739,8 +1973,7 @@
     </section>
 
     <!-- SLIDE 13: PROJECTION GEOMETRY (slide 11 a.png, slide 11 b.png) -->
-    <section class="slide" data-step="RIPE"
-      data-note="Compare beam divergence: in PA the anterior heart sits close to the detector (minimal magnification); in AP the heart sits further from the posterior detector and appears artificially enlarged.">
+    <section class="slide" data-step="RIPE">
       <div class="eyebrow">Step 2 &bull; Technical Adequacy (RIPE)</div>
       <h2>Projection Geometry: Why AP Magnifies the Heart</h2>
       <div class="grid-2">
@@ -1779,8 +2012,7 @@
     </section>
 
     <!-- SLIDE 14: E - EXPOSURE (Slide 12.png) -->
-    <section class="slide" data-step="RIPE"
-      data-note="Adequate penetration/exposure: you should just be able to see the thoracic vertebral bodies through the cardiac shadow. Case courtesy of Andrew Dixon, Radiopaedia.org (rID: 36676).">
+    <section class="slide" data-step="RIPE">
       <div class="eyebrow">Step 2 &bull; Technical Adequacy (RIPE)</div>
       <h2>E — Exposure (Penetration)</h2>
       <div class="split-left-text">
@@ -1814,8 +2046,7 @@
     </section>
 
     <!-- SLIDE 15: A - AIRWAYS (Slide 13.jpg, slide 13 b.png) -->
-    <section class="slide" data-step="A"
-      data-note="Check trachea, carina, left and right main bronchi to the hilar regions. Notice the right main bronchus is wider and more vertical than the left.">
+    <section class="slide" data-step="A">
       <div class="eyebrow">Step 3 &bull; A — Airways</div>
       <h2>A — Airways: Trachea, Carina &amp; Main Bronchi</h2>
       <div class="grid-2">
@@ -1854,8 +2085,7 @@
     </section>
 
     <!-- SLIDE 16: A - AIRWAY PATHOLOGY (Slide 14.jpg) -->
-    <section class="slide" data-step="A"
-      data-note="The trachea is severely narrowed and displaced to the right, likely from a superior mediastinal mass such as a goitre. Case courtesy of Craig Hacking, Radiopaedia.org (rID: 153510).">
+    <section class="slide" data-step="A">
       <div class="eyebrow">Step 3 &bull; A — Airway Pathology</div>
       <h2>Airway Pathology: Deviation &amp; Compression</h2>
       <div class="split-balanced">
@@ -1869,8 +2099,8 @@
             <li><strong>Always trace the air column:</strong> Look for focal luminal narrowing as well as lateral
               displacement.</li>
           </ul>
-          <button class="reveal-btn" onclick="toggleReveal(this)">Reveal Case Finding</button>
-          <div class="reveal-box">
+          <button class="reveal-btn" type="button" onclick="toggleReveal(this)">Reveal Case Finding</button>
+          <div class="reveal-box" hidden>
             <strong>Finding:</strong> Superior mediastinal mass (goitre) severely narrowing and displacing the trachea
             to the <strong>right</strong>. Lungs are clear with no pneumothorax or effusion (<em>Craig Hacking, rID:
               153510</em>).
@@ -1894,8 +2124,7 @@
     </section>
 
     <!-- SLIDE 17: B - BREATHING SYSTEMATIC REVIEW (slide 15.png) -->
-    <section class="slide" data-step="B"
-      data-note="Follow the lung markings all the way to the edge of the chest wall—and inspect behind the heart shadow for hidden retrocardiac pathology. Case: Andrew Dixon (rID: 36676).">
+    <section class="slide" data-step="B">
       <div class="eyebrow">Step 4 &bull; B — Breathing</div>
       <h2>B — Breathing: Lung Markings &amp; Blind Spots</h2>
       <div class="split-left-text">
@@ -1927,8 +2156,7 @@
     </section>
 
     <!-- SLIDE 18: B - LOBES AND ZONES (Slide 16.png) -->
-    <section class="slide" data-step="B"
-      data-note="R lung has 3 lobes, L lung has 2 lobes. Because lobes overlap in 2D, CXR descriptions often use apical, upper, mid, and lower zones. Silhouette sign helps localise lesions. Case: Phillip Marsh (rID: 58938).">
+    <section class="slide" data-step="B">
       <div class="eyebrow">Step 4 &bull; B — Breathing</div>
       <h2>Breathing — Lobes vs. Radiographic Zones</h2>
       <div class="split-left-text">
@@ -1962,8 +2190,7 @@
     </section>
 
     <!-- SLIDE 19: B - BILATERAL PNEUMOTHORAX (Slide 17.png) -->
-    <section class="slide" data-step="B"
-      data-note="Case courtesy of Hani Makky Al Salam, Radiopaedia.org (rID: 12353): Bilateral pneumothorax—always check both apices (right pleural edge is more obvious, avoid search satisfaction!).">
+    <section class="slide" data-step="B">
       <div class="eyebrow">Step 4 &bull; B — Breathing: Pleural Air</div>
       <h2>Pneumothorax: Always Check Both Apices</h2>
       <div class="split-left-text">
@@ -1997,8 +2224,7 @@
     </section>
 
     <!-- SLIDE 20: B - LARGE LEFT PNEUMOTHORAX (Slide 18.jpg) -->
-    <section class="slide" data-step="B"
-      data-note="Case courtesy of Kelvin Feng, Radiopaedia.org (rID: 183235): Acute onset chest pain and shortness of breath after vaping. Atraumatic primary spontaneous pneumothorax.">
+    <section class="slide" data-step="B">
       <div class="eyebrow">Step 4 &bull; B — Breathing: Acute Presentation</div>
       <h2>Case Focus: Acute Chest Pain &amp; SOB</h2>
       <div class="split-balanced">
@@ -2012,8 +2238,8 @@
             <li>Compare the left hemithorax lung markings against the right.</li>
             <li>Assess for signs of tension (mediastinal shift, depressed hemidiaphragm, haemodynamic instability).</li>
           </ul>
-          <button class="reveal-btn" onclick="toggleReveal(this)">Reveal Case Finding</button>
-          <div class="reveal-box">
+          <button class="reveal-btn" type="button" onclick="toggleReveal(this)">Reveal Case Finding</button>
+          <div class="reveal-box" hidden>
             <strong>Finding:</strong> Large <strong>left-sided atraumatic pneumothorax</strong> with collapsed left lung
             margin clearly visible. Tension is a <em>clinical</em> diagnosis—always assess observations before imaging
             if unstable (<em>Kelvin Feng, rID: 183235</em>).
@@ -2037,8 +2263,7 @@
     </section>
 
     <!-- SLIDE 21: B - AIR BRONCHOGRAMS (Slide 20.jpg) -->
-    <section class="slide" data-step="B"
-      data-note="Normally you can only trace blood vessels in the lung. When alveoli fill with fluid/pus/blood, they turn white and outline the dark air-filled bronchi—creating an air bronchogram.">
+    <section class="slide" data-step="B">
       <div class="eyebrow">Step 4 &bull; B — Breathing: Consolidation Mechanism</div>
       <h2>Breathing — “Air Bronchograms”</h2>
       <div class="split-left-text">
@@ -2072,8 +2297,7 @@
     </section>
 
     <!-- SLIDE 22: B - CONSOLIDATION EXAMPLES (Slide 21 a.png, Slide 21 b.png) -->
-    <section class="slide" data-step="B"
-      data-note="Left: LLL pneumonia (Henry Knipe, rID: 31388) preserving left heart border or blurring descending aorta/hemidiaphragm. Right: RML pneumonia (Garth Kruger, rID: 21938) showing air bronchograms and loss of right heart border.">
+    <section class="slide" data-step="B">
       <div class="eyebrow">Step 4 &bull; B — Breathing: Lobar Localisation</div>
       <h2>Consolidation &amp; the Silhouette Sign</h2>
       <div class="grid-2">
@@ -2113,8 +2337,7 @@
     </section>
 
     <!-- SLIDE 23: B - NOT ALL CONSOLIDATION IS PNEUMONIA (Slide 22 aa.jpg, Slide 22 bb.jpg, Slide 22 cc.jpg) -->
-    <section class="slide" data-step="B"
-      data-note="Not all consolidation is pneumonia! Left: Pulmonary contusion (rID: 31631) with air bronchograms, deep sulcus sign, subcutaneous emphysema, R clavicle fracture. Middle: LUL pneumonia (rID: 34857). Right: Large left pleural effusion (rID: 21736, no bronchograms!).">
+    <section class="slide" data-step="B">
       <div class="eyebrow">Step 4 &bull; B — Breathing: Differential Opacities</div>
       <h2>Not All Opacification Is Pneumonia</h2>
       <div class="grid-3">
@@ -2170,8 +2393,7 @@
     </section>
 
     <!-- SLIDE 24: B - PULMONARY OEDEMA / BAT'S WINGS (Slide 23.jpg) -->
-    <section class="slide" data-step="B"
-      data-note="Airspace or alveolar oedema around the hila creates the classic 'bat's wing' distribution. Image from RAIQC.">
+    <section class="slide" data-step="B">
       <div class="eyebrow">Step 4 &bull; B — Breathing: Alveolar Oedema</div>
       <h2>Pulmonary Oedema — “Bat’s Wing” Sign</h2>
       <div class="split-left-text">
@@ -2204,8 +2426,7 @@
     </section>
 
     <!-- SLIDE 25: B - INTERSTITIAL LUNG DISEASE (Slide 24.jpg) -->
-    <section class="slide" data-step="B"
-      data-note="Interstitial lung disease is not due to infection or cardiac failure; it may be acute, subacute, or chronic, typically associated with pulmonary fibrosis (reticulation, reticulonodular shadowing, volume loss).">
+    <section class="slide" data-step="B">
       <div class="eyebrow">Step 4 &bull; B — Breathing: Interstitial Pattern</div>
       <h2>Interstitial Lung Disease (ILD)</h2>
       <div class="split-left-text">
@@ -2239,8 +2460,7 @@
     </section>
 
     <!-- SLIDE 26: C - CARDIAC ANATOMY (Slide 25.png) -->
-    <section class="slide" data-step="C"
-      data-note="Review normal cardiomediastinal contours: Right border = SVC & Right Atrium (plus IVC); Left border = Aortic arch, Main Pulmonary Artery, Left Ventricle. Courtesy of Vincent Tatco (rID: 46331).">
+    <section class="slide" data-step="C">
       <div class="eyebrow">Step 5 &bull; C — Cardiac &amp; Mediastinum</div>
       <h2>C — Cardiac &amp; Mediastinal Borders</h2>
       <div class="split-left-text">
@@ -2274,8 +2494,7 @@
     </section>
 
     <!-- SLIDE 27: C - CARDIOTHORACIC RATIO (Slide 26a.png, Slide 26b.png) -->
-    <section class="slide" data-step="C"
-      data-note="Measure maximum cardiac width divided by maximum internal thoracic width on a PA film: normal is <50%. Left: Andrew Dixon (rID: 36676). Right: Sarmad Aslam (rID: 79296).">
+    <section class="slide" data-step="C">
       <div class="eyebrow">Step 5 &bull; C — Cardiac Size</div>
       <h2>C — Cardiothoracic Ratio (PA Projection)</h2>
       <div class="grid-2">
@@ -2314,8 +2533,7 @@
     </section>
 
     <!-- SLIDE 28: C - CARDIAC HARDWARE & LINES (Slide 27.jpg) -->
-    <section class="slide" data-step="C"
-      data-note="75y M post-cardiac valve replacement requiring assessment of lines and tubes. Case courtesy of Ashesh Ishwarlal Ranchod, Radiopaedia.org (rID: 211726).">
+    <section class="slide" data-step="C">
       <div class="eyebrow">Step 5 &bull; C — Cardiac Interventions</div>
       <h2>Cardiac Case: Post-Valve Replacement</h2>
       <div class="split-balanced">
@@ -2329,8 +2547,8 @@
             <li>Inspect the midline sternotomy closure.</li>
             <li>Identify the metallic valve ring and trace any central lines or pacing/ECG leads.</li>
           </ul>
-          <button class="reveal-btn" onclick="toggleReveal(this)">Reveal Findings</button>
-          <div class="reveal-box">
+          <button class="reveal-btn" type="button" onclick="toggleReveal(this)">Reveal Findings</button>
+          <div class="reveal-box" hidden>
             <strong>Findings:</strong> Midline sternotomy closure plates/wires, prosthetic valve ring in situ, right
             internal jugular central venous line terminating near the cavoatrial junction, and external ECG monitoring
             leads (<em>Ashesh Ishwarlal Ranchod, rID: 211726</em>).
@@ -2355,8 +2573,7 @@
     </section>
 
     <!-- SLIDE 29: D - DIAPHRAGMS NORMAL (Slide 28.png) -->
-    <section class="slide" data-step="D"
-      data-note="Right hemidiaphragm sits higher than left (due to the liver). Check crisp costophrenic and cardiophrenic angles. Abnormalities may be above, within, or below the diaphragm.">
+    <section class="slide" data-step="D">
       <div class="eyebrow">Step 6 &bull; D — Diaphragms</div>
       <h2>D — Diaphragms: Contours &amp; Angles</h2>
       <div class="split-left-text">
@@ -2390,8 +2607,7 @@
     </section>
 
     <!-- SLIDE 30: D - PLEURAL EFFUSION COMPARISON (Slide 29 a.jpg, Slide 29 b.jpg) -->
-    <section class="slide" data-step="D"
-      data-note="Left: Normal (rID: 36676). Right: 35y M post chest infection with right-sided pleural effusion blunting the right costophrenic angle (Frank Gaillard, rID: 25595).">
+    <section class="slide" data-step="D">
       <div class="eyebrow">Step 6 &bull; D — Diaphragms: Blunted Angles</div>
       <h2>Diaphragms: Normal vs. Pleural Effusion</h2>
       <div class="grid-2">
@@ -2431,8 +2647,7 @@
     </section>
 
     <!-- SLIDE 31: D - MENISCUS SIGN (Slide 30.png) -->
-    <section class="slide" data-step="D"
-      data-note="Case courtesy of Ian Bickle, Radiopaedia.org (rID: 50364): Moderate right pleural effusion with classic upward-tapering meniscus on an erect film.">
+    <section class="slide" data-step="D">
       <div class="eyebrow">Step 6 &bull; D — Diaphragms: Fluid Level</div>
       <h2>Pleural Effusion — The Meniscus Sign</h2>
       <div class="split-left-text">
@@ -2466,8 +2681,7 @@
     </section>
 
     <!-- SLIDE 32: D - PNEUMOPERITONEUM (Slide 31.png) -->
-    <section class="slide" data-step="D"
-      data-note="65y M c/o lower chest and epigastric pain: free gas under both hemidiaphragms (pneumoperitoneum). Case courtesy of Sajoscha A. Sorrentino, Radiopaedia.org (rID: 14866).">
+    <section class="slide" data-step="D">
       <div class="eyebrow">Step 6 &bull; D — Below the Diaphragm</div>
       <h2>Pneumoperitoneum (Free Subdiaphragmatic Air)</h2>
       <div class="split-balanced">
@@ -2482,8 +2696,8 @@
             <li><strong>Requires erect film:</strong> Free intraperitoneal air rises to the highest point beneath the
               diaphragmatic domes.</li>
           </ul>
-          <button class="reveal-btn" onclick="toggleReveal(this)">Reveal Clinical Significance</button>
-          <div class="reveal-box">
+          <button class="reveal-btn" type="button" onclick="toggleReveal(this)">Reveal Clinical Significance</button>
+          <div class="reveal-box" hidden>
             <strong>Finding:</strong> Free gas under <strong>both hemidiaphragms</strong> (Rigler/subdiaphragmatic
             crescent), indicating hollow viscus perforation unless recently post-laparotomy. Urgent surgical escalation
             required (<em>Sajoscha A. Sorrentino, rID: 14866</em>).
@@ -2507,8 +2721,7 @@
     </section>
 
     <!-- SLIDE 33: E - EVERYTHING ELSE (Slide 32a.jpg, Slide 32b.jpg, Slide 32c.jpg, Slide 32 d.jpg) -->
-    <section class="slide" data-step="E"
-      data-note="Check bones, soft tissues, foreign bodies, and devices: Bullet in RUL (rID: 59478), Biventricular pacemaker (rID: 6379), Left chest drain (rID: 45885), Flail chest 4 displaced rib fractures (rID: 37961).">
+    <section class="slide" data-step="E">
       <div class="eyebrow">Step 7 &bull; E — Everything Else</div>
       <h2>E — Everything Else: Bones, Devices &amp; Foreign Bodies</h2>
       <div class="grid-4-row">
@@ -2579,8 +2792,7 @@
     </section>
 
     <!-- SLIDE 34: E - MISPLACED TUBES & NEVER EVENTS (Slide 33 AA.png, Slide 33 b.png) -->
-    <section class="slide" data-step="E"
-      data-note="Left: ETT in right main bronchus causing left lung white-out with volume loss and leftward shift (rID: 15330). Right: NG tube down right main bronchus—NHS Never Event! (rID: 29298).">
+    <section class="slide" data-step="E">
       <div class="eyebrow">Step 7 &bull; E — Tube &amp; Line Safety</div>
       <h2>Critical Check: Misplaced Tubes &amp; Never Events</h2>
       <div class="grid-2">
@@ -2623,8 +2835,7 @@
     </section>
 
     <!-- SLIDE 35: INTERACTIVE CASE QUIZ -->
-    <section class="slide" data-step="quiz"
-      data-note="Quiz time! Encourage learners to apply PA(RIPE)-ABCDE systematically before clicking each answer.">
+    <section class="slide" data-step="quiz">
       <div class="eyebrow">Application &amp; Consolidation</div>
       <h2>Quiz Time — Rapid Clinical Check</h2>
       <div class="quiz-grid">
@@ -2637,8 +2848,8 @@
             </p>
           </div>
           <div>
-            <button class="reveal-btn" onclick="toggleReveal(this)">Show Answer</button>
-            <div class="reveal-box">
+            <button class="reveal-btn" type="button" onclick="toggleReveal(this)">Show Answer</button>
+            <div class="reveal-box" hidden>
               <strong>No.</strong> In AP projection the anterior heart sits further from the posterior detector plate,
               so X-ray beam divergence magnifies the cardiac silhouette. CTR &lt;50% only applies to PA films.
             </div>
@@ -2655,8 +2866,8 @@
             </p>
           </div>
           <div>
-            <button class="reveal-btn" onclick="toggleReveal(this)">Show Answer</button>
-            <div class="reveal-box">
+            <button class="reveal-btn" type="button" onclick="toggleReveal(this)">Show Answer</button>
+            <div class="reveal-box" hidden>
               <strong>Large pleural effusion</strong> <em>pushes</em> the mediastinum away (to the right). <strong>Total
                 lung collapse</strong> (e.g., right mainstem ETT) causes volume loss and <em>pulls</em> the mediastinum
               toward the opaque side.
@@ -2674,8 +2885,8 @@
             </p>
           </div>
           <div>
-            <button class="reveal-btn" onclick="toggleReveal(this)">Show Answer</button>
-            <div class="reveal-box">
+            <button class="reveal-btn" type="button" onclick="toggleReveal(this)">Show Answer</button>
+            <div class="reveal-box" hidden>
               <strong>Right Middle Lobe (RML).</strong> The RML sits anteriorly adjacent to the right atrium/right heart
               border; RLL consolidation obscures the hemidiaphragm instead.
             </div>
@@ -2691,8 +2902,8 @@
             </p>
           </div>
           <div>
-            <button class="reveal-btn" onclick="toggleReveal(this)">Show Answer</button>
-            <div class="reveal-box">
+            <button class="reveal-btn" type="button" onclick="toggleReveal(this)">Show Answer</button>
+            <div class="reveal-box" hidden>
               Remains in the <strong>midline</strong> down the oesophagus, <strong>bisects the carina</strong>, crosses
               the diaphragm in the midline, and its tip lies <strong>&gt;10 cm below the gastro-oesophageal
                 junction</strong> in the stomach.
@@ -2703,11 +2914,10 @@
     </section>
 
     <!-- SLIDE 36: SUMMARY & QUESTIONS -->
-    <section class="slide" data-step="quiz"
-      data-note="Recap learning objectives and invite comments, suggestions, or questions: s.buchanan@kingston.ac.uk.">
+    <section class="slide" data-step="quiz">
       <div class="eyebrow">Finishing Up</div>
       <h2>Summary &amp; Questions</h2>
-      <div class="grid-2" style="max-height: 460px;">
+      <div class="grid-2">
         <div class="card highlight-teal">
           <h3>Key Takeaways</h3>
           <ul class="clean-list" style="margin-top: 10px;">
@@ -2722,15 +2932,8 @@
         <div class="card highlight-blue">
           <div class="eyebrow">Thank You</div>
           <h3 style="font-size: 1.5rem; margin-bottom: 12px;">Questions &amp; Discussion</h3>
-          <p style="color: var(--text-secondary); line-height: 1.6; margin-bottom: 18px;">
+          <p style="color: var(--text-secondary); line-height: 1.6; margin: 0;">
             Comments, suggestions, and clinical case questions are always welcome.
-          </p>
-          <p
-            style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--accent-blue); font-size: 1rem;">
-            s.buchanan@kingston.ac.uk
-          </p>
-          <p style="color: var(--text-muted); font-size: 0.88rem; margin-top: 16px;">
-            Kingston University London &bull; Medical Imaging Teaching
           </p>
         </div>
       </div>
@@ -2738,14 +2941,11 @@
 
   </main>
 
-  <!-- Bottom Controls & Speaker Note Bar -->
   <footer class="bottombar">
-    <div class="speaker-note-drawer" id="speakerNote" title="Speaker Note">
-      Speaker note
-    </div>
+    <p class="nav-hint" id="navHint">Arrow keys move between slides. Section buttons jump to a topic.</p>
     <div class="nav-buttons">
-      <button class="nav-btn" id="prevBtn" type="button">&larr; Prev</button>
-      <button class="nav-btn" id="nextBtn" type="button">Next &rarr;</button>
+      <button class="nav-btn" id="prevBtn" type="button"><span aria-hidden="true">&larr; </span>Previous</button>
+      <button class="nav-btn" id="nextBtn" type="button">Next<span aria-hidden="true"> &rarr;</span></button>
     </div>
   </footer>
 
@@ -2753,11 +2953,24 @@
     const slides = Array.from(document.querySelectorAll('.slide'));
     const pills = Array.from(document.querySelectorAll('.step-pill'));
     const counterEl = document.getElementById('slideCounter');
-    const noteEl = document.getElementById('speakerNote');
+    const announcer = document.getElementById('slideAnnouncer');
     const prevBtn = document.getElementById('prevBtn');
     const nextBtn = document.getElementById('nextBtn');
 
     let currentIndex = 0;
+
+    function plainHeading(heading) {
+      const clone = heading.cloneNode(true);
+      clone.querySelectorAll('br').forEach((br) => br.replaceWith(' '));
+      return clone.textContent.replace(/\s+/g, ' ').trim();
+    }
+
+    slides.forEach((slide, i) => {
+      const heading = slide.querySelector('h1, h2');
+      if (!heading) return;
+      if (!heading.id) heading.id = `slide-heading-${i}`;
+      slide.setAttribute('aria-labelledby', heading.id);
+    });
 
     function showSlide(index) {
       if (index < 0 || index >= slides.length) return;
@@ -2766,14 +2979,17 @@
       const activeSlide = slides[currentIndex];
       activeSlide.classList.add('active');
 
-      counterEl.textContent = `${currentIndex + 1} / ${slides.length}`;
-      const note = activeSlide.getAttribute('data-note') || '';
-      noteEl.textContent = note ? `Note: ${note}` : '';
-      noteEl.title = note;
+      const heading = activeSlide.querySelector('h1, h2');
+      const headingText = heading ? plainHeading(heading) : '';
+      counterEl.textContent = `Slide ${currentIndex + 1} of ${slides.length}`;
+      announcer.textContent = `Slide ${currentIndex + 1} of ${slides.length}. ${headingText}`;
 
       const step = activeSlide.getAttribute('data-step');
-      pills.forEach(pill => {
-        pill.classList.toggle('active', pill.getAttribute('data-step') === step);
+      pills.forEach((pill) => {
+        const on = pill.getAttribute('data-step') === step;
+        pill.classList.toggle('active', on);
+        if (on) pill.setAttribute('aria-current', 'true');
+        else pill.removeAttribute('aria-current');
       });
 
       prevBtn.disabled = currentIndex === 0;
@@ -2781,35 +2997,45 @@
     }
 
     function toggleReveal(btn) {
-      const box = btn.nextElementSibling;
+      const box = document.getElementById(btn.getAttribute('aria-controls'));
       if (!box) return;
-      const isVisible = box.classList.toggle('visible');
-      btn.textContent = isVisible ? 'Hide Answer' : (btn.dataset.originalLabel || 'Reveal Finding');
-      if (!btn.dataset.originalLabel) {
-        btn.dataset.originalLabel = isVisible ? 'Reveal Finding' : btn.textContent;
+      const nextExpanded = btn.getAttribute('aria-expanded') !== 'true';
+      btn.setAttribute('aria-expanded', String(nextExpanded));
+      box.hidden = !nextExpanded;
+      btn.textContent = nextExpanded ? 'Hide answer' : btn.dataset.originalLabel;
+      if (nextExpanded) {
+        box.tabIndex = -1;
+        box.focus();
       }
     }
 
-    // Preserve original button text before first toggle
-    document.querySelectorAll('.reveal-btn').forEach(btn => {
-      btn.dataset.originalLabel = btn.textContent;
+    document.querySelectorAll('.reveal-btn').forEach((btn, i) => {
+      const box = btn.nextElementSibling;
+      const id = `reveal-panel-${i + 1}`;
+      box.id = id;
+      btn.setAttribute('aria-controls', id);
+      btn.setAttribute('aria-expanded', 'false');
+      btn.dataset.originalLabel = btn.textContent.trim();
     });
 
     prevBtn.addEventListener('click', () => showSlide(currentIndex - 1));
     nextBtn.addEventListener('click', () => showSlide(currentIndex + 1));
 
-    // Jump to first slide of a section when clicking a topbar pill
-    pills.forEach(pill => {
+    pills.forEach((pill) => {
       pill.addEventListener('click', () => {
         const targetStep = pill.getAttribute('data-step');
-        const targetIndex = slides.findIndex(s => s.getAttribute('data-step') === targetStep);
+        const targetIndex = slides.findIndex((s) => s.getAttribute('data-step') === targetStep);
         if (targetIndex !== -1) showSlide(targetIndex);
       });
     });
 
     document.addEventListener('keydown', (e) => {
-      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
-      if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+      const tag = e.target.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target.isContentEditable) return;
+      if (e.target.closest && e.target.closest('[role="tablist"]')) return;
+      if ((tag === 'BUTTON' || tag === 'A') && (e.key === ' ' || e.key === 'Spacebar' || e.key === 'Enter')) return;
+
+      if (e.key === 'ArrowRight' || e.key === 'PageDown') {
         e.preventDefault();
         showSlide(currentIndex + 1);
       } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
@@ -2821,6 +3047,9 @@
       } else if (e.key === 'End') {
         e.preventDefault();
         showSlide(slides.length - 1);
+      } else if (e.key === ' ' || e.key === 'Spacebar') {
+        e.preventDefault();
+        showSlide(currentIndex + 1);
       }
     });
 
